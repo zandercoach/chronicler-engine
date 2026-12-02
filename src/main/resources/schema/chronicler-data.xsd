@@ -148,8 +148,8 @@
 
   <!--
     A point of the way: a place (location), a named point (name, x, y) or a bare point (x, y).
-    travel: how the way to this point was travelled, and onwards until a later point says otherwise;
-    "any" leaves it open again, as it is at the start of every endeavor.
+    travel: how the way is travelled from this point on, until a later point says otherwise; "any"
+    leaves it open again, as it is at the start of every endeavor.
   -->
   <xs:complexType name="waypoint">
     <xs:attribute name="location" type="text"/>
