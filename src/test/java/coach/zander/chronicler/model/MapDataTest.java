@@ -3,6 +3,7 @@ package coach.zander.chronicler.model;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class MapDataTest {
@@ -58,6 +59,28 @@ class MapDataTest {
 
     assertThat(endeavor.getMapLine()).isEqualTo("60,70");
     assertThat(endeavor.getMapLink()).isNull();
+  }
+
+  @Test
+  void findsEndeavorAndPlaceByTitleAndName() {
+    Endeavor endeavor = endeavorWith(point(60, 70));
+    endeavor.setTitle("Der verlorene Zehnt");
+    Location place = new Location();
+    place.setName("Graufurt");
+    MapRoute route = new MapRoute();
+    route.setEndeavorTitle("Der verlorene Zehnt");
+    route.setMiles(BigDecimal.ONE);
+    MapPlace link = new MapPlace();
+    link.setLocationName("Graufurt");
+    link.setHref("https://atlas.example.org/place");
+    MapData map = new MapData();
+    map.getRoutes().add(route);
+    map.getPlaces().add(link);
+
+    map.apply(List.of(endeavor), List.of(place));
+
+    assertThat(endeavor.getMiles()).isEqualByComparingTo("1");
+    assertThat(place.getMapLink().getHref()).isEqualTo("https://atlas.example.org/place");
   }
 
   @Test

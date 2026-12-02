@@ -3,7 +3,7 @@ package coach.zander.chronicler.model;
 import jakarta.xml.bind.annotation.XmlAccessType;
 import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlAttribute;
-import jakarta.xml.bind.annotation.XmlIDREF;
+import jakarta.xml.bind.annotation.XmlTransient;
 import jakarta.xml.bind.annotation.XmlValue;
 import java.math.BigDecimal;
 
@@ -14,10 +14,18 @@ import java.math.BigDecimal;
 @XmlAccessorType(XmlAccessType.FIELD)
 public class MapRoute {
 
-  @XmlIDREF @XmlAttribute private Endeavor endeavor;
+  /** The endeavor's title; resolved by {@link MapData#apply}, since titles are not unique IDs. */
+  @XmlAttribute(name = "endeavor")
+  private String endeavorTitle;
+
+  @XmlTransient private Endeavor endeavor;
   @XmlAttribute private BigDecimal miles;
   @XmlAttribute private String href;
   @XmlValue private String line;
+
+  public String getEndeavorTitle() {
+    return endeavorTitle;
+  }
 
   public Endeavor getEndeavor() {
     return endeavor;
@@ -38,6 +46,11 @@ public class MapRoute {
 
   public void setEndeavor(Endeavor endeavor) {
     this.endeavor = endeavor;
+    this.endeavorTitle = endeavor == null ? null : endeavor.getTitle();
+  }
+
+  public void setEndeavorTitle(String endeavorTitle) {
+    this.endeavorTitle = endeavorTitle;
   }
 
   public void setMiles(BigDecimal miles) {

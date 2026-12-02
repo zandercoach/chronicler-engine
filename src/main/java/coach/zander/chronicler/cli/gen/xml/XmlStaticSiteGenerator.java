@@ -250,7 +250,7 @@ public class XmlStaticSiteGenerator {
       linkRoute(endeavor);
     }
     for (MapData map : data.getMaps()) {
-      map.apply();
+      map.apply(data.getEndeavors(), data.getLocations());
     }
 
     return data;
