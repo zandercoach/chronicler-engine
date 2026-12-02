@@ -18,6 +18,7 @@ public class Location extends ChroniclerObject {
   @XmlAttribute private Integer y;
   @XmlTransient private List<Event> events = new ArrayList<Event>();
   @XmlTransient private final SortedSet<Endeavor> routes = new TreeSet<Endeavor>();
+  @XmlTransient private final SortedSet<Member> travellers = new TreeSet<Member>();
 
   public void add(Event event) {
     if (event != null) {
@@ -30,6 +31,21 @@ public class Location extends ChroniclerObject {
     if (endeavor != null) {
       routes.add(endeavor);
     }
+  }
+
+  /** A member whose way passes through here. */
+  public void addTraveller(Member member) {
+    if (member != null) {
+      travellers.add(member);
+    }
+  }
+
+  /** The members of the events here and those whose way passes through. */
+  @Override
+  public List<Member> getMembers() {
+    SortedSet<Member> members = new TreeSet<Member>(super.getMembers());
+    members.addAll(travellers);
+    return new ArrayList<Member>(members);
   }
 
   /** The endeavors of the events here and those whose route passes through. */

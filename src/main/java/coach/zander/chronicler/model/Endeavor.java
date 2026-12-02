@@ -1,5 +1,6 @@
 package coach.zander.chronicler.model;
 
+import jakarta.xml.bind.Unmarshaller;
 import jakarta.xml.bind.annotation.XmlElement;
 import jakarta.xml.bind.annotation.XmlIDREF;
 import java.util.ArrayList;
@@ -11,8 +12,12 @@ public class Endeavor extends ChroniclerActivity {
   @XmlElement(name = "event")
   private List<Event> events = new ArrayList<Event>();
 
+  /**
+   * Waypoints written directly in the endeavor. Every waypoint belongs to an event; these are read
+   * only so that the generator can refuse them instead of dropping them silently.
+   */
   @XmlElement(name = "waypoint")
-  private final List<Waypoint> waypoints = new ArrayList<Waypoint>();
+  private final List<Waypoint> waypointsOutsideEvents = new ArrayList<Waypoint>();
 
   @XmlIDREF
   @XmlElement(name = "session")
@@ -22,6 +27,17 @@ public class Endeavor extends ChroniclerActivity {
     if (event != null) {
       events.add(event);
       event.setEndeavor(this);
+    }
+  }
+
+  /** Called by JAXB: every event and its waypoints learn the endeavor they belong to. */
+  void afterUnmarshal(Unmarshaller unmarshaller, Object parent) {
+    for (Event event : events) {
+      event.setEndeavor(this);
+      for (Waypoint waypoint : event.getWaypoints()) {
+        waypoint.setEndeavor(this);
+        waypoint.setEvent(event);
+      }
     }
   }
 
@@ -63,7 +79,7 @@ public class Endeavor extends ChroniclerActivity {
         last = location;
       }
     }
-    for (Waypoint waypoint : waypoints) {
+    for (Waypoint waypoint : getWaypoints()) {
       if (waypoint.getLocation() != null) {
         locations.add(waypoint.getLocation());
       }
@@ -75,8 +91,17 @@ public class Endeavor extends ChroniclerActivity {
     return sessions;
   }
 
+  /** The whole route in order: the ways of the events, one after the other. */
   public List<Waypoint> getWaypoints() {
-    return waypoints;
+    List<Waypoint> route = new ArrayList<Waypoint>();
+    for (Event event : events) {
+      route.addAll(event.getWaypoints());
+    }
+    return route;
+  }
+
+  public List<Waypoint> getWaypointsOutsideEvents() {
+    return waypointsOutsideEvents;
   }
 
   public void setEvents(List<Event> events) {

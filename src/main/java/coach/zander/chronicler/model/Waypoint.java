@@ -5,6 +5,7 @@ import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlAttribute;
 import jakarta.xml.bind.annotation.XmlIDREF;
 import jakarta.xml.bind.annotation.XmlTransient;
+import java.util.List;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 
@@ -17,6 +18,7 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 public class Waypoint {
   @XmlTransient private Integer id;
   @XmlTransient private Endeavor endeavor;
+  @XmlTransient private Event event;
   @XmlIDREF @XmlAttribute private Location location;
   @XmlAttribute private Integer x;
   @XmlAttribute private Integer y;
@@ -24,6 +26,16 @@ public class Waypoint {
 
   public Endeavor getEndeavor() {
     return endeavor;
+  }
+
+  /** The event whose way this is. */
+  public Event getEvent() {
+    return event;
+  }
+
+  /** Who travelled this way: the members of its event. */
+  public List<Member> getTravellers() {
+    return event == null ? List.of() : event.getMembers();
   }
 
   public Integer getId() {
@@ -48,6 +60,10 @@ public class Waypoint {
 
   public void setEndeavor(Endeavor endeavor) {
     this.endeavor = endeavor;
+  }
+
+  public void setEvent(Event event) {
+    this.event = event;
   }
 
   public void setId(Integer id) {

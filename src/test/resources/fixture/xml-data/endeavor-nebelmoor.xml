@@ -8,6 +8,7 @@ Ein zweiter Absatz, damit auch Zeilenumbrüche in einer Beschreibung abgedeckt s
             <stakeholder>Mirela vom Mühlbach</stakeholder>
             <member>Alrik Rabenstein</member>
             <member>Jörn Eisenfaust</member>
+            <waypoint location="Mühlbach"/>
         </event>
         <event date="1.FLU 1003 n. F." location="Turm im Nebelmoor">
             <title>Lichter über dem Wasser</title>
@@ -17,15 +18,14 @@ Ein zweiter Absatz, damit auch Zeilenumbrüche in einer Beschreibung abgedeckt s
             <member>Jörn Eisenfaust</member>
             <creature>Moorlicht</creature>
             <creature>Furtnix</creature>
+            <waypoint location="Turm im Nebelmoor"/>
         </event>
         <event date="3.FLU 1003 n. F.">
             <title>Rückweg ohne Karte</title>
             <description>Ein Ereignis ohne Ort, wie es die Daten erlauben.</description>
             <member>Jörn Eisenfaust</member>
+            <waypoint location="Bohlenweg"/>
         </event>
-        <waypoint location="Mühlbach"/>
-        <waypoint location="Turm im Nebelmoor"/>
-        <waypoint location="Bohlenweg"/>
         <session>2024-03-09</session>
         <session>2024-04-20</session>
     </endeavor>

@@ -8,6 +8,7 @@ import coach.zander.chronicler.model.ChroniclerObject;
 import coach.zander.chronicler.model.Endeavor;
 import coach.zander.chronicler.model.Event;
 import coach.zander.chronicler.model.Location;
+import coach.zander.chronicler.model.Member;
 import coach.zander.chronicler.model.Waypoint;
 import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.JAXBException;
@@ -207,9 +208,37 @@ class GeneratedSiteInvariantsTest {
   }
 
   @Test
+  void everyPlaceOnAWayAndThoseWhoTravelledItListEachOther() throws JAXBException {
+    StaticUrlResolver resolver = new StaticUrlResolver("");
+    List<String> missing = new ArrayList<>();
+    for (Endeavor endeavor : loadData().getEndeavors()) {
+      for (Waypoint waypoint : endeavor.getWaypoints()) {
+        Location location = waypoint.getLocation();
+        if (location == null) {
+          continue;
+        }
+        String locationPage = resolver.resolveUrlFor(location);
+        for (Member member : waypoint.getTravellers()) {
+          String memberPage = resolver.resolveUrlFor(member);
+          if (!sidebarLinks(locationPage).contains(memberPage)) {
+            missing.add(memberPage + " on " + locationPage);
+          }
+          if (!sidebarLinks(memberPage).contains(locationPage)) {
+            missing.add(locationPage + " on " + memberPage);
+          }
+        }
+      }
+    }
+    assertThat(missing).as("places on a way and its travellers not listing each other").isEmpty();
+  }
+
+  @Test
   void everyWaypointIsAPlaceANamedPointOrABarePoint() throws JAXBException {
     List<String> wrong = new ArrayList<>();
     for (Endeavor endeavor : loadData().getEndeavors()) {
+      for (Waypoint waypoint : endeavor.getWaypointsOutsideEvents()) {
+        wrong.add("'" + endeavor.getTitle() + "', outside an event: " + waypoint);
+      }
       for (Waypoint waypoint : endeavor.getWaypoints()) {
         boolean place = waypoint.getLocation() != null;
         boolean coordinates = waypoint.getX() != null && waypoint.getY() != null;
@@ -223,7 +252,8 @@ class GeneratedSiteInvariantsTest {
       }
     }
     assertThat(wrong)
-        .as("a waypoint is a place (no name of its own, its coordinates), or has coordinates")
+        .as(
+            "a waypoint stands in an event and is a place (no name of its own, its coordinates), or has coordinates")
         .isEmpty();
   }
 

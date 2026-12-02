@@ -7,10 +7,13 @@ import jakarta.xml.bind.annotation.XmlTransient;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.SortedSet;
+import java.util.TreeSet;
 
 @XmlAccessorType(XmlAccessType.FIELD)
 public class Member extends Person {
   @XmlTransient private List<Event> events = new ArrayList<Event>();
+  @XmlTransient private final SortedSet<Location> routePlaces = new TreeSet<Location>();
 
   /** Short reason a member has retired, e.g. "R.I.P."; a member with a status is retired. */
   @XmlAttribute private String status;
@@ -41,6 +44,21 @@ public class Member extends Person {
   public List<Event> getEvents() {
     Collections.sort(events);
     return events;
+  }
+
+  /** A place this member's way passed through. */
+  public void addRoutePlace(Location location) {
+    if (location != null) {
+      routePlaces.add(location);
+    }
+  }
+
+  /** The places of this member's events and those their way passed through. */
+  @Override
+  public List<Location> getLocations() {
+    SortedSet<Location> locations = new TreeSet<Location>(super.getLocations());
+    locations.addAll(routePlaces);
+    return new ArrayList<Location>(locations);
   }
 
   @Override

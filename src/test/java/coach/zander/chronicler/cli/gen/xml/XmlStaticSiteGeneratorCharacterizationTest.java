@@ -1,10 +1,13 @@
 package coach.zander.chronicler.cli.gen.xml;
 
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import jakarta.xml.bind.JAXBException;
 import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import org.apache.commons.io.FileUtils;
 import org.junit.jupiter.api.BeforeEach;
@@ -88,6 +91,20 @@ class XmlStaticSiteGeneratorCharacterizationTest {
     assertTrue(new File(destination, "html/stakeholder_Bosper_der_Fuhrmann.html").isFile());
     assertTrue(new File(destination, "html/creature_Furtnix.html").isFile());
     assertTrue(new File(destination, "html/location_Graufurt.html").isFile());
+  }
+
+  @Test
+  void refusesAWaypointOutsideAnEvent() throws IOException {
+    Path endeavor = dataDir.resolve("data/endeavor.xml");
+    String xml = Files.readString(endeavor, StandardCharsets.UTF_8);
+    Files.writeString(
+        endeavor,
+        xml.replace("</endeavor>", "<waypoint x=\"1\" y=\"1\"/></endeavor>"),
+        StandardCharsets.UTF_8);
+
+    assertThatThrownBy(this::runGenerator)
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessageContaining("Waypoint outside an event in 'Der verlorene Zehnt'");
   }
 
   private void runGenerator() throws IOException, JAXBException {
