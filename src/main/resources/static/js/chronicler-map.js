@@ -4,6 +4,7 @@
  *   data-line="x,y x,y ..." (data-title, data-href, data-miles)  a way, with a popup
  *   data-label="..." data-at="x,y" (data-href)                  a labelled point
  *   data-marker="x,y" data-label="..."                          the place the page is about
+ * Ways come oldest first: the newest is drawn on top in COLOR, older ones fade towards OLDEST.
  * Coordinates are pixels of the largest zoom level, origin top left. The tiles are the instance's
  * av_tiles/, a TMS pyramid of 256-pixel tiles.
  */
@@ -12,6 +13,7 @@
 
   var TILE_SIZE = 256;
   var COLOR = '#9c1818';
+  var OLDEST = '#a8a8a8';
   var CROWDED = 15;
 
   function point(text) {
@@ -54,6 +56,20 @@
     return layer;
   }
 
+  /* The colour of way index of count: OLDEST for the first, COLOR for the last. */
+  function shade(index, count) {
+    if (count < 2) {
+      return COLOR;
+    }
+    var t = index / (count - 1);
+    var mix = function (i) {
+      var from = parseInt(OLDEST.substr(i, 2), 16);
+      var to = parseInt(COLOR.substr(i, 2), 16);
+      return ('0' + Math.round(from + (to - from) * t).toString(16)).slice(-2);
+    };
+    return '#' + mix(1) + mix(3) + mix(5);
+  }
+
   function label(map, at, text, href) {
     L.circleMarker(at, {radius: 3, color: COLOR, weight: 1, fillOpacity: 1})
       .bindTooltip(link(text, href), {permanent: true, direction: 'right', className: 'chronicler-map-label', interactive: !!href})
@@ -90,12 +106,15 @@
     var labelled = {};
     var labels = 0;
     var marker = null;
+    var ways = element.querySelectorAll('li[data-line]').length;
+    var way = 0;
     element.querySelectorAll('li').forEach(function (item) {
       var data = item.dataset;
       if (data.line) {
         var title = link(data.title || '', data.href) + (data.miles ? '<br>' + escape(data.miles) : '');
-        var way = L.polyline(line(data.line), {color: COLOR, weight: 3}).bindPopup(title).addTo(map);
-        bounds.extend(way.getBounds());
+        var color = shade(way++, ways);
+        var polyline = L.polyline(line(data.line), {color: color, weight: 3}).bindPopup(title).addTo(map);
+        bounds.extend(polyline.getBounds());
       } else if (data.marker) {
         marker = point(data.marker);
         L.circleMarker(marker, {radius: 7, color: COLOR, weight: 2, fillOpacity: 0.6})
