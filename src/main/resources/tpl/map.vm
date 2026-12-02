@@ -45,7 +45,7 @@
         routeCoordinates = [
 
   #foreach($waypoint in $endeavor.waypoints)
-          getLatLng($waypoint.x, $waypoint.y), // $waypoint.ort.name
+          getLatLng($waypoint.x, $waypoint.y), // $!{waypoint.location.name}
   #end
         ];
         new google.maps.Polyline({map: map, path: routeCoordinates, strokeColor: "#FF0000", strokeOpacity: 1.0, strokeWeight: 2});
