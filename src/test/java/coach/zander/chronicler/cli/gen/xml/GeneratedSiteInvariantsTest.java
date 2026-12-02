@@ -207,30 +207,24 @@ class GeneratedSiteInvariantsTest {
   }
 
   @Test
-  void everyWaypointNamingAPlaceLiesOnIt() throws JAXBException {
-    List<String> off = new ArrayList<>();
+  void everyWaypointIsAPlaceANamedPointOrABarePoint() throws JAXBException {
+    List<String> wrong = new ArrayList<>();
     for (Endeavor endeavor : loadData().getEndeavors()) {
       for (Waypoint waypoint : endeavor.getWaypoints()) {
-        Location location = waypoint.getLocation();
-        if (location != null
-            && !(waypoint.getX().equals(location.getX())
-                && waypoint.getY().equals(location.getY()))) {
-          off.add(
-              location.getName()
-                  + " in '"
-                  + endeavor.getTitle()
-                  + "': waypoint "
-                  + waypoint.getX()
-                  + "/"
-                  + waypoint.getY()
-                  + ", place "
-                  + location.getX()
-                  + "/"
-                  + location.getY());
+        boolean place = waypoint.getLocation() != null;
+        boolean coordinates = waypoint.getX() != null && waypoint.getY() != null;
+        boolean ownCoordinates =
+            place
+                && (!waypoint.getX().equals(waypoint.getLocation().getX())
+                    || !waypoint.getY().equals(waypoint.getLocation().getY()));
+        if ((place && (waypoint.getName() != null || ownCoordinates)) || !coordinates) {
+          wrong.add("'" + endeavor.getTitle() + "': " + waypoint);
         }
       }
     }
-    assertThat(off).as("waypoints whose coordinates are not those of their place").isEmpty();
+    assertThat(wrong)
+        .as("a waypoint is a place (no name of its own, its coordinates), or has coordinates")
+        .isEmpty();
   }
 
   private List<String> sidebarLinks(String page) {

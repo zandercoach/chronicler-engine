@@ -8,6 +8,7 @@
             <member>Alrik Rabenstein</member>
             <creature>Furtnix</creature>
         </event>
-        <waypoint x="100" y="100"/>
+        <waypoint x="60" y="70" name="Eichenkreuz"/>
+        <waypoint location="Graufurt"/>
         <session>2023-11-17</session>
     </endeavor>

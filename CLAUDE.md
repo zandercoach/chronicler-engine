@@ -26,6 +26,7 @@ Everything that differs between instances lives in the data repo's `data/chronic
 
 - `cli/gen/xml/` — the generator: reads `chronicler.xml`, then `data.xml` (the calendar goes to JAXB via `setAdapter`), renders `tpl/*.vm` into pages.
 - `model/` — plain data: JAXB-annotated entities, `ChronicleCalendar` and `ChronicleDate`. No generator, no beans, no Velocity (enforced).
+  A route `waypoint` is one of three: a place (`location=`, its coordinates come from the place; the place and the endeavor list each other), a named point without a page of its own (`name=` with `x`/`y`, labelled on the map), or a bare point (`x`/`y`) that only shapes the line.
 - `beans/` — page beans for the templates; `SiteBean` carries instance-wide values.
 - `links/` — internal and wiki links; the only package that uses the wiki parser (enforced). In every `description`, `InternalReferenceTagger` links each known name that stands as a word of its own: an ending (s, es, n, en, e, er, ern, erin, im) stays outside the link, compounds are not linked, the longer name wins, existing `[[...]]` links are left alone, and a page never links to its own subject.
 - `src/main/resources/tpl/` templates, `static/` CSS, JS and the engine's own icon.
@@ -36,7 +37,7 @@ Everything that differs between instances lives in the data repo's `data/chronic
 The tests pin down **observed behaviour, not a specification.** A red test means behaviour changed — decide whether that was wanted, then adjust the test, never the other way round.
 
 - `GeneratedPagesApprovalTest` — **golden master** over the fixture (`src/test/resources/fixture/`, invented, German): every page and the page list against `src/test/resources/.../approved/`. On a difference a `*.received.*` file appears; if the change is wanted, rename it to `*.approved.*` — the diff in the pull request is the review.
-- `GeneratedSiteInvariantsTest` — rules every page keeps: local links resolve, no Velocity reference printed, entity pages complete and in the index, every event on the pages of those involved. `-Dchronicler.data=<data repo>` runs it against a real instance; the campaign repo's CI does that on every push.
+- `GeneratedSiteInvariantsTest` — rules every page keeps: local links resolve, no Velocity reference printed, entity pages complete and in the index, every event on the pages of those involved, every waypoint one of the three kinds. `-Dchronicler.data=<data repo>` runs it against a real instance; the campaign repo's CI does that on every push.
 - `XmlStaticSiteGeneratorCharacterizationTest`, `ChronicleDateTest`, `ArchitectureTest`.
 
 JAXB skips unknown XML elements silently, so fixture XML must use the element names the model reads.
