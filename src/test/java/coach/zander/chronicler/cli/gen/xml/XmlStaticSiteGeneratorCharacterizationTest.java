@@ -116,6 +116,19 @@ class XmlStaticSiteGeneratorCharacterizationTest {
   }
 
   @Test
+  void refusesAWayOfTravelTheEngineDoesNotKnow() throws IOException {
+    breakData(
+        "endeavor-nebelmoor.xml",
+        "<waypoint location=\"Turm im Nebelmoor\" travel=\"river\"/>",
+        "<waypoint location=\"Turm im Nebelmoor\" travel=\"air\"/>");
+
+    assertThatThrownBy(this::runGenerator)
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessageContaining("endeavor-nebelmoor.xml:")
+        .hasMessageContaining("air");
+  }
+
+  @Test
   void refusesANameThatNoListKnows() throws IOException {
     breakData("endeavor.xml", "<creature>Furtnix</creature>", "<creature>Furtnixx</creature>");
 
