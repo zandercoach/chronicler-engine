@@ -5,6 +5,7 @@
  *   data-label="..." data-at="x,y" (data-href)                  a labelled point
  *   data-marker="x,y" data-label="..."                          the place the page is about
  * Ways come oldest first: the newest is drawn on top in COLOR, older ones fade towards OLDEST.
+ * A labelled point takes the colour of its way; on several ways, that of the newest.
  * Coordinates are pixels of the largest zoom level, origin top left. The tiles are the instance's
  * av_tiles/, a TMS pyramid of 256-pixel tiles.
  */
@@ -70,8 +71,8 @@
     return '#' + mix(1) + mix(3) + mix(5);
   }
 
-  function label(map, at, text, href) {
-    L.circleMarker(at, {radius: 3, color: COLOR, weight: 1, fillOpacity: 1})
+  function label(map, at, text, href, color) {
+    return L.circleMarker(at, {radius: 3, color: color, weight: 1, fillOpacity: 1})
       .bindTooltip(link(text, href), {permanent: true, direction: 'right', className: 'chronicler-map-label', interactive: !!href})
       .bindPopup(link(text, href))
       .addTo(map);
@@ -108,11 +109,12 @@
     var marker = null;
     var ways = element.querySelectorAll('li[data-line]').length;
     var way = 0;
+    var color = COLOR;
     element.querySelectorAll('li').forEach(function (item) {
       var data = item.dataset;
       if (data.line) {
         var title = link(data.title || '', data.href) + (data.miles ? '<br>' + escape(data.miles) : '');
-        var color = shade(way++, ways);
+        color = shade(way++, ways);
         var polyline = L.polyline(line(data.line), {color: color, weight: 3}).bindPopup(title).addTo(map);
         bounds.extend(polyline.getBounds());
       } else if (data.marker) {
@@ -120,11 +122,15 @@
         L.circleMarker(marker, {radius: 7, color: COLOR, weight: 2, fillOpacity: 0.6})
           .bindTooltip(escape(data.label || ''), {permanent: true, direction: 'right', className: 'chronicler-map-label'})
           .addTo(map);
-      } else if (data.label && data.at && !labelled[data.label + '@' + data.at]) {
-        labelled[data.label + '@' + data.at] = true;
-        labels++;
-        label(map, point(data.at), data.label, data.href);
-        bounds.extend(point(data.at));
+      } else if (data.label && data.at) {
+        var key = data.label + '@' + data.at;
+        if (labelled[key]) {
+          labelled[key].setStyle({color: color}).bringToFront();
+        } else {
+          labelled[key] = label(map, point(data.at), data.label, data.href, color);
+          labels++;
+          bounds.extend(point(data.at));
+        }
       }
     });
 
