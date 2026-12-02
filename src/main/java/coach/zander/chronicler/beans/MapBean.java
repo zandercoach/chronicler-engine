@@ -1,7 +1,10 @@
 package coach.zander.chronicler.beans;
 
+import coach.zander.chronicler.model.ChronicleDate;
 import coach.zander.chronicler.model.Endeavor;
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 public class MapBean extends ChroniclerPageBean {
@@ -16,6 +19,25 @@ public class MapBean extends ChroniclerPageBean {
 
   public List<Endeavor> getEndeavors() {
     return endeavors;
+  }
+
+  /**
+   * The endeavors oldest first, so the map draws the newest on top and in the strongest colour. An
+   * endeavor without a date of its own counts from its first event; one without any date comes
+   * first.
+   */
+  public List<Endeavor> getEndeavorsByAge() {
+    List<Endeavor> byAge = new ArrayList<Endeavor>(endeavors);
+    byAge.sort(
+        Comparator.comparing(MapBean::dateOf, Comparator.nullsFirst(Comparator.naturalOrder())));
+    return byAge;
+  }
+
+  private static ChronicleDate dateOf(Endeavor endeavor) {
+    if (endeavor.getDate() != null || endeavor.getEvents().isEmpty()) {
+      return endeavor.getDate();
+    }
+    return endeavor.getEvents().get(0).getDate();
   }
 
   public String getMap() {

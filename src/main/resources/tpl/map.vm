@@ -19,7 +19,7 @@
         </div>
       </div>
 #if($site.mapEnabled)
-#set($mapEndeavors = $bean.endeavors)
+#set($mapEndeavors = $bean.endeavorsByAge)
 #set($mapHeight = 800)
 #parse("inc_map.vm")
 #elseif($site.mapNote)
