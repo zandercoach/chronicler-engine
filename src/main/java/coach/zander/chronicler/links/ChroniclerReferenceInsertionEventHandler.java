@@ -5,9 +5,9 @@ import be.devijver.wikipedia.SmartLinkResolver;
 import be.devijver.wikipedia.Visitor;
 import coach.zander.chronicler.util.UrlResolver;
 import java.io.StringWriter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import org.apache.commons.lang3.StringUtils;
 import org.apache.velocity.app.event.ReferenceInsertionEventHandler;
 import org.apache.velocity.context.Context;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,9 +16,11 @@ import org.springframework.stereotype.Service;
 @Service
 public final class ChroniclerReferenceInsertionEventHandler
     implements ReferenceInsertionEventHandler {
+  /** Context key for the name of the page being rendered; that name is not linked on it. */
+  public static final String PAGE_SUBJECT = "pageSubject";
+
   private static final String TAG_DESCRIPTION = "description";
-  private String[] internalReferences = new String[0];
-  private String[] internalReferenceTags = new String[0];
+  private final InternalReferenceTagger tagger;
   private final SmartLinkResolver smartLinkResolver;
 
   @Autowired
@@ -27,21 +29,14 @@ public final class ChroniclerReferenceInsertionEventHandler
     Objects.requireNonNull(provider, "provider must not be null");
     Objects.requireNonNull(resolver, "resolver must not be null");
     List<InternalLink> internalLinks = provider.getInternalLinks();
+    List<String> names = new ArrayList<>();
     if (internalLinks != null) {
-      internalReferences = new String[internalLinks.size()];
-      internalReferenceTags = new String[internalLinks.size()];
-      int i = 0;
       for (InternalLink internalLink : internalLinks) {
-        internalReferences[i] = " " + internalLink.getName();
-        internalReferenceTags[i] = " [[" + internalLink.getName() + "]]";
-        i++;
+        names.add(internalLink.getName());
       }
     }
+    this.tagger = new InternalReferenceTagger(names);
     this.smartLinkResolver = new ChroniclerSmartLinkResolver(internalLinks, resolver);
-  }
-
-  private String injectInternalReferenceTags(String string) {
-    return StringUtils.replaceEach(string, internalReferences, internalReferenceTags);
   }
 
   private String parse(String contentString) {
@@ -58,7 +53,9 @@ public final class ChroniclerReferenceInsertionEventHandler
     if (content != null) {
       String contentString = content.toString();
       if (reference != null && reference.contains(TAG_DESCRIPTION)) {
-        contentString = injectInternalReferenceTags(contentString);
+        Object pageSubject = context == null ? null : context.get(PAGE_SUBJECT);
+        contentString =
+            tagger.tag(contentString, pageSubject == null ? null : pageSubject.toString());
       }
       markup = parse(contentString);
       if (!contentString.isEmpty() && reference != null && !reference.contains(TAG_DESCRIPTION)) {

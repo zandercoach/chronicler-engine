@@ -57,6 +57,11 @@ public abstract class ChroniclerObjectBean extends ChroniclerPageBean {
   }
 
   @Override
+  public String getSubject() {
+    return getObject().getName();
+  }
+
+  @Override
   public String getPageTitle() {
     return getObject().getClass().getSimpleName() + " - " + getObject().getName();
   }

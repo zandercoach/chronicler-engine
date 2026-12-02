@@ -303,6 +303,7 @@ public class XmlStaticSiteGenerator {
       throws IOException {
     VelocityContext ctx = new VelocityContext(baseCtx);
     ctx.put("bean", bean);
+    ctx.put(ChroniclerReferenceInsertionEventHandler.PAGE_SUBJECT, bean.getSubject());
     Template tpl = Velocity.getTemplate(templateBaseName + ".vm");
     try (FileWriter fw =
         new FileWriter(new File(destination + HTML_PATH + "/" + destinationFileName))) {

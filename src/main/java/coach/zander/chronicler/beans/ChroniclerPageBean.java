@@ -8,6 +8,11 @@ public abstract class ChroniclerPageBean {
     return navigation;
   }
 
+  /** The name of what this page is about, or null for pages about no single entry. */
+  public String getSubject() {
+    return null;
+  }
+
   public String getPageTitle() {
     return pageTitle;
   }

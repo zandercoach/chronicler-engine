@@ -27,7 +27,7 @@ Everything that differs between instances lives in the data repo's `data/chronic
 - `cli/gen/xml/` — the generator: reads `chronicler.xml`, then `data.xml` (the calendar goes to JAXB via `setAdapter`), renders `tpl/*.vm` into pages.
 - `model/` — plain data: JAXB-annotated entities, `ChronicleCalendar` and `ChronicleDate`. No generator, no beans, no Velocity (enforced).
 - `beans/` — page beans for the templates; `SiteBean` carries instance-wide values.
-- `links/` — internal and wiki links; the only package that uses the wiki parser (enforced).
+- `links/` — internal and wiki links; the only package that uses the wiki parser (enforced). In every `description`, `InternalReferenceTagger` links each known name that stands as a word of its own: an ending (s, es, n, en, e, er, ern, erin, im) stays outside the link, compounds are not linked, the longer name wins, existing `[[...]]` links are left alone, and a page never links to its own subject.
 - `src/main/resources/tpl/` templates, `static/` CSS, JS and the engine's own icon.
 - **`be/devijver/wikipedia/` is third-party code** (wikitext parser). Do not rename, tidy, format or analyse it; its form is its provenance. Every gate excludes it.
 

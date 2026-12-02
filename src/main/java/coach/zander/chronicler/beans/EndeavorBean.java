@@ -13,6 +13,11 @@ import org.springframework.stereotype.Component;
 public class EndeavorBean extends ChroniclerPageBean {
   private Endeavor endeavor;
 
+  @Override
+  public String getSubject() {
+    return getEndeavor().getTitle();
+  }
+
   public Endeavor getEndeavor() {
     return endeavor;
   }
