@@ -21,8 +21,10 @@
         <hr />
           <h4>Kurzbeschreibung</h4>
           $bean.object.description
+#if(!$bean.object.events.isEmpty())
         <hr />
           <h4>Ereignisse</h4>
+#end
 #foreach($event in $bean.object.events)
 #if($event.location)
           <h5>$event.date - $event.location.name - $event.title</h5>
