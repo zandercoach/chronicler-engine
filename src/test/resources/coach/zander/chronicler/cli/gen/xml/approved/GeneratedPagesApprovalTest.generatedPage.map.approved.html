@@ -17,81 +17,15 @@
     </style>
     <link href="../css/bootstrap-responsive.css" rel="stylesheet">
     <link href="../css/chronicler.css" rel="stylesheet">
+    <link href="../css/leaflet.css" rel="stylesheet">
 
     <!-- HTML5 shim, for IE6-8 support of HTML5 elements -->
     <!--[if lt IE 9]>
       <script src="http://html5shim.googlecode.com/svn/trunk/html5.js"></script>
     <![endif]-->
-    <script src="https://maps.googleapis.com/maps/api/js?sensor=false"></script>
-    <script src="../js/projection.js"></script>
-    <script src="../js/maplabel.js"></script>
-    <script>
-      var avMapTypeOptions = {
-        getTileUrl: function(coord, zoom) {
-          var normalized = getNormalizedCoord(coord, zoom);
-          if (!normalized) {
-            return null;
-          }
-          var bound = Math.pow(2, zoom);
-          return '../av_tiles/' + zoom + '/' + normalized.x + '/' + (bound - normalized.y -1) + '.png';
-        },
-        tileSize: new google.maps.Size(TILE_SIZE, TILE_SIZE),
-        maxZoom: 6,
-        minZoom: 2,
-        radius: 1,
-        name: 'Aventurien'
-      };
-
-      var avMapType = new google.maps.ImageMapType(avMapTypeOptions);
-
-      function label(text, position, fontSize) {
-        var decoder = document.createElement('textarea');
-        decoder.innerHTML = text;
-        new MapLabel({text: decoder.value, position: position, map: map, fontSize: fontSize});
-      }
-
-      function initialize() {
-        var mapOptions = {
-          center: new google.maps.LatLng(0, 0),
-          zoom: 2,
-          streetViewControl: false,
-          mapTypeControlOptions: {
-            mapTypeIds: ['av']
-          }
-        };
-
-        map = new google.maps.Map(document.getElementById('map_canvas'), mapOptions);
-        map.mapTypes.set('av', avMapType);
-        map.setMapTypeId('av');
-        
-        var routeCoordinates;
-
-        routeCoordinates = [
-
-          getLatLng(400, 300), // M&uuml;hlbach
-          getLatLng(460, 340), // Turm im Nebelmoor
-          getLatLng(420, 310), // Bohlenweg
-        ];
-        new google.maps.Polyline({map: map, path: routeCoordinates, strokeColor: "#FF0000", strokeOpacity: 1.0, strokeWeight: 2});
-
-
-        label("M&uuml;hlbach", getLatLng(400, 300), 12);
-        label("Turm im Nebelmoor", getLatLng(460, 340), 12);
-        routeCoordinates = [
-
-          getLatLng(60, 70), // Eichenkreuz
-          getLatLng(100, 100), // Graufurt
-        ];
-        new google.maps.Polyline({map: map, path: routeCoordinates, strokeColor: "#FF0000", strokeOpacity: 1.0, strokeWeight: 2});
-
-        label("Eichenkreuz", getLatLng(60, 70), 10);
-
-        label("Graufurt", getLatLng(100, 100), 12);
-      }
-    </script>
   </head>
 
-  <body onload="initialize()">
+  <body>
     <!-- NAVIGATION -->
     <div class="navbar navbar-inverse navbar-fixed-top">
       <div class="navbar-inner">
@@ -134,10 +68,21 @@
       <div class="row">
         <div class="span12">
           <h2>Karte</h2>
+          <p>Gesamtstrecke der Helden: 1.235 Meilen (gemessen für 1 von 2 Abenteuern)</p>
           <hr />
         </div>
       </div>
-      <div id="map_canvas" style="width: 100%; height: 1200px; background-color: #11aed9;"></div>
+          <div class="chronicler-map" style="height: 800px;" data-min-zoom="0" data-max-zoom="2" data-attribution="Karte: Ulmenau-Atlas (erfunden)">
+            <ul hidden>
+              <li data-line="400,300 460,340 420,310" data-title="Der Turm im Nebelmoor" data-href="endeavor_Der_Turm_im_Nebelmoor.html"></li>
+              <li data-label="Bohlenweg" data-at="420,310" data-href="location_Bohlenweg.html"></li>
+              <li data-label="M&uuml;hlbach" data-at="400,300" data-href="location_M&uuml;hlbach.html"></li>
+              <li data-label="Turm im Nebelmoor" data-at="460,340" data-href="location_Turm_im_Nebelmoor.html"></li>
+              <li data-line="60,70 75.5,82 88,91 100,100" data-title="Der verlorene Zehnt" data-href="endeavor_Der_verlorene_Zehnt.html" data-miles="1.235 Meilen"></li>
+              <li data-label="Eichenkreuz" data-at="60,70"></li>
+              <li data-label="Graufurt" data-at="100,100" data-href="location_Graufurt.html"></li>
+            </ul>
+          </div>
 
       <footer>
         <p>&copy; Christian Zander 2023 - 2024 &middot; <a href="https://www.zander.coach/impressum/">Impressum</a> &middot; <a href="https://www.zander.coach/datenschutz/">Datenschutz</a></p>
@@ -147,5 +92,7 @@
     <!-- JAVASCRIPT -->
     <script src="../js/jquery.js"></script>
     <script src="../js/bootstrap.js"></script>
+    <script src="../js/leaflet.js"></script>
+    <script src="../js/chronicler-map.js"></script>
   </body>
 </html>

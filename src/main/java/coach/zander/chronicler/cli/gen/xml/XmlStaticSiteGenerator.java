@@ -21,6 +21,7 @@ import coach.zander.chronicler.model.Creature;
 import coach.zander.chronicler.model.Endeavor;
 import coach.zander.chronicler.model.Event;
 import coach.zander.chronicler.model.Location;
+import coach.zander.chronicler.model.MapData;
 import coach.zander.chronicler.model.Member;
 import coach.zander.chronicler.model.Stakeholder;
 import coach.zander.chronicler.model.Waypoint;
@@ -247,6 +248,9 @@ public class XmlStaticSiteGenerator {
         }
       }
       linkRoute(endeavor);
+    }
+    for (MapData map : data.getMaps()) {
+      map.apply(data.getEndeavors(), data.getLocations());
     }
 
     return data;

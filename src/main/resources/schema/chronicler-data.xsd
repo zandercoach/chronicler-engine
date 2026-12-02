@@ -11,6 +11,7 @@
     <xs:complexType>
       <xs:choice minOccurs="0" maxOccurs="unbounded">
         <xs:element name="endeavor" type="endeavor"/>
+        <xs:element name="map" type="map"/>
         <xs:element name="creatures">
           <xs:complexType>
             <xs:sequence>
@@ -94,6 +95,22 @@
       <xs:selector xpath="endeavor/event/waypoint"/>
       <xs:field xpath="@location"/>
     </xs:keyref>
+    <xs:keyref name="mapRouteEndeavor" refer="endeavorTitle">
+      <xs:selector xpath="map/route"/>
+      <xs:field xpath="@endeavor"/>
+    </xs:keyref>
+    <xs:unique name="mapRouteOnce">
+      <xs:selector xpath="map/route"/>
+      <xs:field xpath="@endeavor"/>
+    </xs:unique>
+    <xs:keyref name="mapPlaceLocation" refer="locationName">
+      <xs:selector xpath="map/place"/>
+      <xs:field xpath="@location"/>
+    </xs:keyref>
+    <xs:unique name="mapPlaceOnce">
+      <xs:selector xpath="map/place"/>
+      <xs:field xpath="@location"/>
+    </xs:unique>
     <xs:keyref name="endeavorSession" refer="sessionDate">
       <xs:selector xpath="endeavor/session"/>
       <xs:field xpath="."/>
@@ -136,6 +153,41 @@
     <xs:attribute name="x" type="xs:nonNegativeInteger"/>
     <xs:attribute name="y" type="xs:nonNegativeInteger"/>
   </xs:complexType>
+
+  <!--
+    Map data from elsewhere: per endeavor a line in map pixels ("x,y x,y ...") with its length in
+    miles, per place a link to another map. linkText is the text of every link here.
+  -->
+  <xs:complexType name="map">
+    <xs:sequence>
+      <xs:element name="route" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:simpleContent>
+            <xs:extension base="line">
+              <xs:attribute name="endeavor" type="text" use="required"/>
+              <xs:attribute name="miles" type="xs:decimal"/>
+              <xs:attribute name="href" type="xs:anyURI"/>
+            </xs:extension>
+          </xs:simpleContent>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="place" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:attribute name="location" type="text" use="required"/>
+          <xs:attribute name="href" type="xs:anyURI" use="required"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="linkText" type="text"/>
+  </xs:complexType>
+
+  <!-- Points in map pixels, "x,y" each, separated by white space. -->
+  <xs:simpleType name="line">
+    <xs:restriction base="xs:string">
+      <xs:whiteSpace value="collapse"/>
+      <xs:pattern value="\d+(\.\d+)?,\d+(\.\d+)?( \d+(\.\d+)?,\d+(\.\d+)?)*"/>
+    </xs:restriction>
+  </xs:simpleType>
 
   <xs:complexType name="entry">
     <xs:attribute name="name" type="text" use="required"/>

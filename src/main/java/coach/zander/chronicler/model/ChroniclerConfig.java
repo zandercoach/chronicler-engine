@@ -54,16 +54,35 @@ public class ChroniclerConfig {
   }
 
   /**
-   * The map page. It loads Google Maps only when enabled="true"; otherwise it shows the element's
-   * text, if any. Without the element there is no Google map either.
+   * The map. With enabled="true" the pages draw it with the instance's tiles (av_tiles/, a TMS
+   * pyramid of 256-pixel tiles); maxZoom names the largest level, whose pixels are the coordinates
+   * of the data. Otherwise the map page shows the element's text, if any.
    */
   @XmlAccessorType(XmlAccessType.FIELD)
   public static class MapPage {
     @XmlAttribute private Boolean enabled;
+    @XmlAttribute private Integer minZoom;
+    @XmlAttribute private Integer maxZoom;
+
+    /** Credit for the map material, shown on the map; optional. */
+    @XmlAttribute private String attribution;
+
     @XmlValue private String note;
 
     public boolean isEnabled() {
       return Boolean.TRUE.equals(enabled);
+    }
+
+    public int getMinZoom() {
+      return minZoom == null ? 0 : minZoom;
+    }
+
+    public Integer getMaxZoom() {
+      return maxZoom;
+    }
+
+    public String getAttribution() {
+      return attribution;
     }
 
     public String getNote() {
@@ -88,13 +107,20 @@ public class ChroniclerConfig {
     SchemaCheck schemaCheck = SchemaCheck.attach(unmarshaller, SchemaCheck.CONFIG);
     ChroniclerConfig config = (ChroniclerConfig) unmarshaller.unmarshal(file);
     schemaCheck.failIfAny(file);
-    if (config.calendar == null
-        || config.calendar.getMonths().isEmpty()
-        || config.calendar.getEra() == null) {
+    config.requireComplete(file);
+    return config;
+  }
+
+  /** What the schema cannot say: a calendar to count with, and the zoom range of an enabled map. */
+  private void requireComplete(File file) {
+    if (calendar == null || calendar.getMonths().isEmpty() || calendar.getEra() == null) {
       throw new IllegalStateException(
           "Instance configuration lacks a <calendar> with an era and months: " + file.getPath());
     }
-    return config;
+    if (map != null && map.isEnabled() && map.getMaxZoom() == null) {
+      throw new IllegalStateException(
+          "Instance configuration enables the map without a maxZoom: " + file.getPath());
+    }
   }
 
   public String getTitle() {

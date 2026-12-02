@@ -1,0 +1,11 @@
+#if($site.mapEnabled && $bean.mapShown)
+        <hr />
+          <h4>Lage</h4>
+#if($bean.location.mapLink)
+          <p><a href="$bean.location.mapLink.href" target="map">#if($bean.location.mapLink.text)$bean.location.mapLink.text#{else}Auf externer Karte öffnen#end</a></p>
+#end
+#set($mapEndeavors = [])
+#set($mapMarker = $bean.location)
+#set($mapHeight = 300)
+#parse("inc_map.vm")
+#end

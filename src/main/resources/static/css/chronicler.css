@@ -44,3 +44,15 @@ a.chronicler-wiki-link {
   background-size: auto auto;
   padding-left: 20px;
 }
+
+.chronicler-map {
+  margin-bottom: 20px;
+  background-color: #11aed9;
+}
+.chronicler-map-label {
+  padding: 0 4px;
+  font-size: 11px;
+}
+.chronicler-map-crowded .chronicler-map-label {
+  display: none;
+}

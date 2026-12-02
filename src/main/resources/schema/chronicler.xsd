@@ -21,12 +21,18 @@
             <xs:attribute name="privacy" type="xs:anyURI"/>
           </xs:complexType>
         </xs:element>
-        <!-- The map page: enabled or not; its text is the note shown while it is not. -->
+        <!--
+          The map: enabled or not; its text is the note shown while it is not. Enabled, it needs
+          maxZoom, the largest level of the tiles; minZoom and the credit for the map are optional.
+        -->
         <xs:element name="map" minOccurs="0">
           <xs:complexType>
             <xs:simpleContent>
               <xs:extension base="xs:string">
                 <xs:attribute name="enabled" type="xs:boolean"/>
+                <xs:attribute name="minZoom" type="xs:nonNegativeInteger"/>
+                <xs:attribute name="maxZoom" type="xs:nonNegativeInteger"/>
+                <xs:attribute name="attribution" type="xs:string"/>
               </xs:extension>
             </xs:simpleContent>
           </xs:complexType>

@@ -17,6 +17,7 @@
     </style>
     <link href="../css/bootstrap-responsive.css" rel="stylesheet">
     <link href="../css/chronicler.css" rel="stylesheet">
+    <link href="../css/leaflet.css" rel="stylesheet">
 
     <!-- HTML5 shim, for IE6-8 support of HTML5 elements -->
     <!--[if lt IE 9]>
@@ -75,6 +76,16 @@
           <h4>Ereignisse</h4>
           <h5>1. Nebelmond 1001 n. F. - Graufurt - Hinterhalt an der Furt</h5>
           <p>An der Furt steigt das Wasser ohne Regen. <a href="member_Alrik_Rabenstein.html">Alrik Rabenstein</a> h&auml;lt den Karren, w&auml;hrend <a href="stakeholder_Bosper_der_Fuhrmann.html">Bosper der Fuhrmann</a> davonl&auml;uft, und der <a href="creature_Furtnix.html">Furtnix</a> holt sich die Zehnttruhe.</p>
+          <hr />
+          <h4>Weg</h4>
+          <p>1.235 Meilen · <a href="https://atlas.example.org/?route=Eichenkreuz~Graufurt&amp;wege=land" target="map">Im Ulmenau-Atlas &ouml;ffnen</a></p>
+          <div class="chronicler-map" style="height: 400px;" data-min-zoom="0" data-max-zoom="2" data-attribution="Karte: Ulmenau-Atlas (erfunden)">
+            <ul hidden>
+              <li data-line="60,70 75.5,82 88,91 100,100" data-title="Der verlorene Zehnt" data-href="endeavor_Der_verlorene_Zehnt.html" data-miles="1.235 Meilen"></li>
+              <li data-label="Eichenkreuz" data-at="60,70"></li>
+              <li data-label="Graufurt" data-at="100,100" data-href="location_Graufurt.html"></li>
+            </ul>
+          </div>
         </div>
         <div class="span3">
           <div class="well sidebar-nav">
@@ -105,5 +116,7 @@
     <!-- JAVASCRIPT -->
     <script src="../js/jquery.js"></script>
     <script src="../js/bootstrap.js"></script>
+    <script src="../js/leaflet.js"></script>
+    <script src="../js/chronicler-map.js"></script>
   </body>
 </html>

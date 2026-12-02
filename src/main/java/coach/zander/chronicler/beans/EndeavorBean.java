@@ -18,6 +18,12 @@ public class EndeavorBean extends ChroniclerPageBean {
     return getEndeavor().getTitle();
   }
 
+  /** An endeavor with a way to draw shows it on the map. */
+  @Override
+  public boolean isMapShown() {
+    return endeavor.getMapLine() != null;
+  }
+
   public Endeavor getEndeavor() {
     return endeavor;
   }

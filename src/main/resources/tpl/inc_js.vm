@@ -1,3 +1,7 @@
     <!-- JAVASCRIPT -->
     <script src="../js/jquery.js"></script>
     <script src="../js/bootstrap.js"></script>
+#if($site.mapEnabled && $bean.mapShown)
+    <script src="../js/leaflet.js"></script>
+    <script src="../js/chronicler-map.js"></script>
+#end

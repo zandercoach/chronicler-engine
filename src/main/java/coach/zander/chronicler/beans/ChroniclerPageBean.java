@@ -13,6 +13,11 @@ public abstract class ChroniclerPageBean {
     return null;
   }
 
+  /** Whether this page draws a map, so it loads what drawing one takes. */
+  public boolean isMapShown() {
+    return false;
+  }
+
   public String getPageTitle() {
     return pageTitle;
   }

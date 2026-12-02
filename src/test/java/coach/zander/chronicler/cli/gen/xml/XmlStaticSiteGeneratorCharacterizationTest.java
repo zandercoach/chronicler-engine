@@ -1,5 +1,6 @@
 package coach.zander.chronicler.cli.gen.xml;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -134,6 +135,47 @@ class XmlStaticSiteGeneratorCharacterizationTest {
         .isInstanceOf(IllegalStateException.class)
         .hasMessageContaining("chronicler.xml does not match the engine's schema")
         .hasMessageContaining("calendar");
+  }
+
+  @Test
+  void givesAMapRouteToTheEndeavorEvenWhenAnEventCarriesItsTitle()
+      throws IOException, JAXBException {
+    breakData(
+        "endeavor.xml",
+        "<title>Hinterhalt an der Furt</title>",
+        "<title>Der verlorene Zehnt</title>");
+
+    runGenerator();
+
+    assertThat(Files.readString(Path.of(destination, "html/endeavor_Der_verlorene_Zehnt.html")))
+        .contains("data-miles=\"1.235 Meilen\"");
+  }
+
+  @Test
+  void refusesAMapRouteForAnEndeavorNoListKnows() throws IOException {
+    breakData("map.xml", "endeavor=\"Der verlorene Zehnt\"", "endeavor=\"Der verlorene Zehn\"");
+
+    assertThatThrownBy(this::runGenerator)
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessageContaining("Der verlorene Zehn");
+  }
+
+  @Test
+  void refusesAMapLineThatIsNotPoints() throws IOException {
+    breakData("map.xml", "75.5,82", "75.5;82");
+
+    assertThatThrownBy(this::runGenerator)
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessageContaining("map.xml:");
+  }
+
+  @Test
+  void refusesAnEnabledMapWithoutMaxZoom() throws IOException {
+    breakData("chronicler.xml", " maxZoom=\"2\"", "");
+
+    assertThatThrownBy(this::runGenerator)
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessageContaining("maxZoom");
   }
 
   private void breakData(String file, String from, String to) throws IOException {

@@ -3,6 +3,8 @@ package coach.zander.chronicler.model;
 import jakarta.xml.bind.Unmarshaller;
 import jakarta.xml.bind.annotation.XmlElement;
 import jakarta.xml.bind.annotation.XmlIDREF;
+import jakarta.xml.bind.annotation.XmlTransient;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.SortedSet;
@@ -15,6 +17,9 @@ public class Endeavor extends ChroniclerActivity {
   @XmlIDREF
   @XmlElement(name = "session")
   private final List<Session> sessions = new ArrayList<Session>();
+
+  @XmlTransient private MapRoute mapRoute;
+  @XmlTransient private MapLink mapLink;
 
   public void add(Event event) {
     if (event != null) {
@@ -91,6 +96,44 @@ public class Endeavor extends ChroniclerActivity {
       route.addAll(event.getWaypoints());
     }
     return route;
+  }
+
+  /**
+   * The line the map draws for this endeavor, {@code "x,y x,y ..."}: the instance's own line where
+   * it gives one, otherwise the waypoints that have a position. Null when there is nothing to draw.
+   */
+  public String getMapLine() {
+    if (mapRoute != null && !mapRoute.getLine().isEmpty()) {
+      return mapRoute.getLine();
+    }
+    StringBuilder line = new StringBuilder();
+    for (Waypoint waypoint : getWaypoints()) {
+      if (waypoint.getX() != null && waypoint.getY() != null) {
+        if (line.length() > 0) {
+          line.append(' ');
+        }
+        line.append(waypoint.getX()).append(',').append(waypoint.getY());
+      }
+    }
+    return line.length() == 0 ? null : line.toString();
+  }
+
+  /** The length of the way in miles, or null when the instance gives none. */
+  public BigDecimal getMiles() {
+    return mapRoute == null ? null : mapRoute.getMiles();
+  }
+
+  /** The way on another map, or null. */
+  public MapLink getMapLink() {
+    return mapLink;
+  }
+
+  public void setMapRoute(MapRoute mapRoute) {
+    this.mapRoute = mapRoute;
+  }
+
+  public void setMapLink(MapLink mapLink) {
+    this.mapLink = mapLink;
   }
 
   public void setEvents(List<Event> events) {
