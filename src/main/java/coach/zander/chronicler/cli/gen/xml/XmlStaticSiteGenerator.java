@@ -25,6 +25,7 @@ import coach.zander.chronicler.model.Member;
 import coach.zander.chronicler.model.Stakeholder;
 import coach.zander.chronicler.model.Waypoint;
 import coach.zander.chronicler.model.xml.ChronicleDateAdapter;
+import coach.zander.chronicler.model.xml.SchemaCheck;
 import coach.zander.chronicler.util.DateFormatter;
 import coach.zander.chronicler.util.UrlResolver;
 import jakarta.xml.bind.JAXBContext;
@@ -219,7 +220,9 @@ public class XmlStaticSiteGenerator {
 
     Unmarshaller jaxbUnmarshaller = jaxbContext.createUnmarshaller();
     jaxbUnmarshaller.setAdapter(ChronicleDateAdapter.class, new ChronicleDateAdapter(calendar));
+    SchemaCheck schemaCheck = SchemaCheck.attach(jaxbUnmarshaller, SchemaCheck.DATA);
     ChroniclerData data = (ChroniclerData) jaxbUnmarshaller.unmarshal(new StreamSource(file));
+    schemaCheck.failIfAny(file);
 
     List<Endeavor> endeavors = data.getEndeavors();
     for (Endeavor endeavor : endeavors) {
@@ -242,12 +245,6 @@ public class XmlStaticSiteGenerator {
         if (location != null) {
           location.add(event);
         }
-      }
-      if (!endeavor.getWaypointsOutsideEvents().isEmpty()) {
-        throw new IllegalStateException(
-            "Waypoint outside an event in '"
-                + endeavor.getTitle()
-                + "': every waypoint belongs in the event whose way it is.");
       }
       linkRoute(endeavor);
     }

@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The chronicle's data: data.xml with its entity files. The generator validates against this
+  schema while reading, so an element or attribute in the wrong place stops it instead of being
+  dropped silently. References by name (a member in an event, an event's place, ...) must name an
+  entry of the matching list.
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="unqualified">
+
+  <xs:element name="chroniclerData">
+    <xs:complexType>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="endeavor" type="endeavor"/>
+        <xs:element name="creatures">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="creature" type="entry" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="locations">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="location" type="location" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="members">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="member" type="member" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="sessions">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="session" type="session" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="stakeholders">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="stakeholder" type="entry" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:choice>
+    </xs:complexType>
+
+    <xs:key name="creatureName">
+      <xs:selector xpath="creatures/creature"/>
+      <xs:field xpath="@name"/>
+    </xs:key>
+    <xs:key name="locationName">
+      <xs:selector xpath="locations/location"/>
+      <xs:field xpath="@name"/>
+    </xs:key>
+    <xs:key name="memberName">
+      <xs:selector xpath="members/member"/>
+      <xs:field xpath="@name"/>
+    </xs:key>
+    <xs:key name="sessionDate">
+      <xs:selector xpath="sessions/session"/>
+      <xs:field xpath="@date"/>
+    </xs:key>
+    <xs:key name="stakeholderName">
+      <xs:selector xpath="stakeholders/stakeholder"/>
+      <xs:field xpath="@name"/>
+    </xs:key>
+    <xs:unique name="endeavorTitle">
+      <xs:selector xpath="endeavor"/>
+      <xs:field xpath="title"/>
+    </xs:unique>
+
+    <xs:keyref name="eventCreature" refer="creatureName">
+      <xs:selector xpath="endeavor/event/creature"/>
+      <xs:field xpath="."/>
+    </xs:keyref>
+    <xs:keyref name="eventMember" refer="memberName">
+      <xs:selector xpath="endeavor/event/member"/>
+      <xs:field xpath="."/>
+    </xs:keyref>
+    <xs:keyref name="eventStakeholder" refer="stakeholderName">
+      <xs:selector xpath="endeavor/event/stakeholder"/>
+      <xs:field xpath="."/>
+    </xs:keyref>
+    <xs:keyref name="eventLocation" refer="locationName">
+      <xs:selector xpath="endeavor/event"/>
+      <xs:field xpath="@location"/>
+    </xs:keyref>
+    <xs:keyref name="waypointLocation" refer="locationName">
+      <xs:selector xpath="endeavor/event/waypoint"/>
+      <xs:field xpath="@location"/>
+    </xs:keyref>
+    <xs:keyref name="endeavorSession" refer="sessionDate">
+      <xs:selector xpath="endeavor/session"/>
+      <xs:field xpath="."/>
+    </xs:keyref>
+  </xs:element>
+
+  <!-- An adventure: its events in order, then the sessions it was played in. -->
+  <xs:complexType name="endeavor">
+    <xs:sequence>
+      <xs:element name="title" type="text"/>
+      <xs:element name="description" type="xs:string" minOccurs="0"/>
+      <xs:element name="event" type="event" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="session" type="xs:date" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:attribute name="date" type="xs:string"/>
+    <xs:attribute name="wikiPage" type="xs:string"/>
+  </xs:complexType>
+
+  <!-- An event: who was there, and the way travelled to it or onwards from it. -->
+  <xs:complexType name="event">
+    <xs:sequence>
+      <xs:element name="title" type="text"/>
+      <xs:element name="description" type="xs:string" minOccurs="0"/>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="stakeholder" type="text"/>
+        <xs:element name="member" type="text"/>
+        <xs:element name="creature" type="text"/>
+        <xs:element name="waypoint" type="waypoint"/>
+      </xs:choice>
+    </xs:sequence>
+    <xs:attribute name="date" type="xs:string" use="required"/>
+    <xs:attribute name="location" type="text"/>
+    <xs:attribute name="wikiPage" type="xs:string"/>
+  </xs:complexType>
+
+  <!-- A point of the way: a place (location), a named point (name, x, y) or a bare point (x, y). -->
+  <xs:complexType name="waypoint">
+    <xs:attribute name="location" type="text"/>
+    <xs:attribute name="name" type="text"/>
+    <xs:attribute name="x" type="xs:nonNegativeInteger"/>
+    <xs:attribute name="y" type="xs:nonNegativeInteger"/>
+  </xs:complexType>
+
+  <xs:complexType name="entry">
+    <xs:attribute name="name" type="text" use="required"/>
+    <xs:attribute name="description" type="xs:string"/>
+    <xs:attribute name="wikiPage" type="xs:string"/>
+  </xs:complexType>
+
+  <xs:complexType name="member">
+    <xs:complexContent>
+      <xs:extension base="entry">
+        <xs:attribute name="status" type="xs:string"/>
+        <xs:attribute name="statusNote" type="xs:string"/>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="location">
+    <xs:complexContent>
+      <xs:extension base="entry">
+        <xs:attribute name="region" type="xs:string"/>
+        <xs:attribute name="x" type="xs:nonNegativeInteger"/>
+        <xs:attribute name="y" type="xs:nonNegativeInteger"/>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="session">
+    <xs:attribute name="date" type="xs:date" use="required"/>
+    <xs:attribute name="location" type="xs:string"/>
+  </xs:complexType>
+
+  <!-- A name or title: not empty. -->
+  <xs:simpleType name="text">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="1"/>
+    </xs:restriction>
+  </xs:simpleType>
+</xs:schema>
