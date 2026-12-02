@@ -44,6 +44,12 @@
 
       var avMapType = new google.maps.ImageMapType(avMapTypeOptions);
 
+      function label(text, position, fontSize) {
+        var decoder = document.createElement('textarea');
+        decoder.innerHTML = text;
+        new MapLabel({text: decoder.value, position: position, map: map, fontSize: fontSize});
+      }
+
       function initialize() {
         var mapOptions = {
           center: new google.maps.LatLng(0, 0),
@@ -68,15 +74,19 @@
         ];
         new google.maps.Polyline({map: map, path: routeCoordinates, strokeColor: "#FF0000", strokeOpacity: 1.0, strokeWeight: 2});
 
-        new MapLabel({text: 'M&uuml;hlbach', position: getLatLng(400, 300), map: map, fontSize: 12});
-        new MapLabel({text: 'Turm im Nebelmoor', position: getLatLng(460, 340), map: map, fontSize: 12});
+
+        label("M&uuml;hlbach", getLatLng(400, 300), 12);
+        label("Turm im Nebelmoor", getLatLng(460, 340), 12);
         routeCoordinates = [
 
-          getLatLng(100, 100), // 
+          getLatLng(60, 70), // Eichenkreuz
+          getLatLng(100, 100), // Graufurt
         ];
         new google.maps.Polyline({map: map, path: routeCoordinates, strokeColor: "#FF0000", strokeOpacity: 1.0, strokeWeight: 2});
 
-        new MapLabel({text: 'Graufurt', position: getLatLng(100, 100), map: map, fontSize: 12});
+        label("Eichenkreuz", getLatLng(60, 70), 10);
+
+        label("Graufurt", getLatLng(100, 100), 12);
       }
     </script>
   </head>
