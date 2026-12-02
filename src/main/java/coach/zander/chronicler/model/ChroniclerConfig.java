@@ -1,7 +1,9 @@
 package coach.zander.chronicler.model;
 
+import coach.zander.chronicler.model.xml.SchemaCheck;
 import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.JAXBException;
+import jakarta.xml.bind.Unmarshaller;
 import jakarta.xml.bind.annotation.XmlAccessType;
 import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlAttribute;
@@ -81,9 +83,11 @@ public class ChroniclerConfig {
     if (!file.isFile()) {
       throw new IllegalStateException("Instance configuration missing: " + file.getPath());
     }
-    ChroniclerConfig config =
-        (ChroniclerConfig)
-            JAXBContext.newInstance(ChroniclerConfig.class).createUnmarshaller().unmarshal(file);
+    Unmarshaller unmarshaller =
+        JAXBContext.newInstance(ChroniclerConfig.class).createUnmarshaller();
+    SchemaCheck schemaCheck = SchemaCheck.attach(unmarshaller, SchemaCheck.CONFIG);
+    ChroniclerConfig config = (ChroniclerConfig) unmarshaller.unmarshal(file);
+    schemaCheck.failIfAny(file);
     if (config.calendar == null
         || config.calendar.getMonths().isEmpty()
         || config.calendar.getEra() == null) {

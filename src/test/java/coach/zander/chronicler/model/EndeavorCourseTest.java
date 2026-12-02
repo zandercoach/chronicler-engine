@@ -32,7 +32,6 @@ class EndeavorCourseTest {
             """);
 
     assertThat(endeavor.getWaypoints()).extracting(Waypoint::getX).containsExactly(1, 2, 3);
-    assertThat(endeavor.getWaypointsOutsideEvents()).isEmpty();
   }
 
   @Test
@@ -49,22 +48,6 @@ class EndeavorCourseTest {
     Waypoint waypoint = endeavor.getWaypoints().get(0);
     assertThat(waypoint.getEvent().getTitle()).isEqualTo("Aufbruch");
     assertThat(waypoint.getEndeavor()).isSameAs(endeavor);
-  }
-
-  @Test
-  void aWaypointOutsideAnEventIsReadNotDropped() throws JAXBException {
-    Endeavor endeavor =
-        read(
-            """
-            <endeavor>
-              <title>Reise</title>
-              <event><title>Aufbruch</title></event>
-              <waypoint x="4" y="4"/>
-            </endeavor>
-            """);
-
-    assertThat(endeavor.getWaypointsOutsideEvents()).hasSize(1);
-    assertThat(endeavor.getWaypoints()).isEmpty();
   }
 
   @Test

@@ -6,6 +6,8 @@ See it running: **[chronicler.adaptive-x-ai.org](https://chronicler.adaptive-x-a
 
 This repository holds only the **engine**. Every chronicle is a data repository of its own, with its data, its pictures and a `data/chronicler.xml` that configures the instance: title, welcome text, copyright, wiki source and icon, imprint and privacy links, map, and its own calendar.
 
+The generator validates both files against the schemas in [`src/main/resources/schema/`](src/main/resources/schema/) while reading them, and stops with every violation, file and line. The schemas are also the reference for the data format; point an editor at them for completion and checking as you type.
+
 ## Building
 
 JDK 21; the Maven wrapper brings its own Maven.

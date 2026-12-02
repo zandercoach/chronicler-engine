@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The instance configuration: chronicler.xml next to data.xml. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="unqualified">
+
+  <xs:element name="chronicler">
+    <xs:complexType>
+      <xs:all>
+        <xs:element name="title" type="xs:string" minOccurs="0"/>
+        <xs:element name="welcome" type="xs:string" minOccurs="0"/>
+        <xs:element name="copyright" type="xs:string" minOccurs="0"/>
+        <xs:element name="wiki" minOccurs="0">
+          <xs:complexType>
+            <xs:attribute name="name" type="xs:string"/>
+            <xs:attribute name="url" type="xs:anyURI"/>
+            <xs:attribute name="icon" type="xs:string"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="legal" minOccurs="0">
+          <xs:complexType>
+            <xs:attribute name="imprint" type="xs:anyURI"/>
+            <xs:attribute name="privacy" type="xs:anyURI"/>
+          </xs:complexType>
+        </xs:element>
+        <!-- The map page: enabled or not; its text is the note shown while it is not. -->
+        <xs:element name="map" minOccurs="0">
+          <xs:complexType>
+            <xs:simpleContent>
+              <xs:extension base="xs:string">
+                <xs:attribute name="enabled" type="xs:boolean"/>
+              </xs:extension>
+            </xs:simpleContent>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="calendar">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="month" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="abbr" type="xs:string" use="required"/>
+                  <xs:attribute name="name" type="xs:string" use="required"/>
+                  <xs:attribute name="days" type="xs:positiveInteger" use="required"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+            <xs:attribute name="era" type="xs:string" use="required"/>
+            <xs:attribute name="before" type="xs:string"/>
+          </xs:complexType>
+          <xs:unique name="monthAbbr">
+            <xs:selector xpath="month"/>
+            <xs:field xpath="@abbr"/>
+          </xs:unique>
+        </xs:element>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

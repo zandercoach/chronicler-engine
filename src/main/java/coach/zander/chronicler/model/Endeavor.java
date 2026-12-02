@@ -12,13 +12,6 @@ public class Endeavor extends ChroniclerActivity {
   @XmlElement(name = "event")
   private List<Event> events = new ArrayList<Event>();
 
-  /**
-   * Waypoints written directly in the endeavor. Every waypoint belongs to an event; these are read
-   * only so that the generator can refuse them instead of dropping them silently.
-   */
-  @XmlElement(name = "waypoint")
-  private final List<Waypoint> waypointsOutsideEvents = new ArrayList<Waypoint>();
-
   @XmlIDREF
   @XmlElement(name = "session")
   private final List<Session> sessions = new ArrayList<Session>();
@@ -98,10 +91,6 @@ public class Endeavor extends ChroniclerActivity {
       route.addAll(event.getWaypoints());
     }
     return route;
-  }
-
-  public List<Waypoint> getWaypointsOutsideEvents() {
-    return waypointsOutsideEvents;
   }
 
   public void setEvents(List<Event> events) {

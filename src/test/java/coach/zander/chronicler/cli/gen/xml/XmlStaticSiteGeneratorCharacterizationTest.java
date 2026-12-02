@@ -95,16 +95,52 @@ class XmlStaticSiteGeneratorCharacterizationTest {
 
   @Test
   void refusesAWaypointOutsideAnEvent() throws IOException {
-    Path endeavor = dataDir.resolve("data/endeavor.xml");
-    String xml = Files.readString(endeavor, StandardCharsets.UTF_8);
-    Files.writeString(
-        endeavor,
-        xml.replace("</endeavor>", "<waypoint x=\"1\" y=\"1\"/></endeavor>"),
-        StandardCharsets.UTF_8);
+    breakData("endeavor.xml", "</endeavor>", "<waypoint x=\"1\" y=\"1\"/></endeavor>");
 
     assertThatThrownBy(this::runGenerator)
         .isInstanceOf(IllegalStateException.class)
-        .hasMessageContaining("Waypoint outside an event in 'Der verlorene Zehnt'");
+        .hasMessageContaining("does not match the engine's schema")
+        .hasMessageContaining("endeavor.xml:")
+        .hasMessageContaining("waypoint");
+  }
+
+  @Test
+  void refusesAnAttributeTheEngineDoesNotKnow() throws IOException {
+    breakData("locations.xml", "name=\"Graufurt\"", "name=\"Graufurt\" hide=\"1\"");
+
+    assertThatThrownBy(this::runGenerator)
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessageContaining("locations.xml:")
+        .hasMessageContaining("hide");
+  }
+
+  @Test
+  void refusesANameThatNoListKnows() throws IOException {
+    breakData("endeavor.xml", "<creature>Furtnix</creature>", "<creature>Furtnixx</creature>");
+
+    assertThatThrownBy(this::runGenerator)
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessageContaining("Furtnixx");
+  }
+
+  @Test
+  void refusesAConfigurationWithoutCalendar() throws IOException {
+    Path config = dataDir.resolve("data/chronicler.xml");
+    String xml = Files.readString(config, StandardCharsets.UTF_8);
+    Files.writeString(
+        config, xml.replaceAll("(?s)<calendar.*</calendar>", ""), StandardCharsets.UTF_8);
+
+    assertThatThrownBy(this::runGenerator)
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessageContaining("chronicler.xml does not match the engine's schema")
+        .hasMessageContaining("calendar");
+  }
+
+  private void breakData(String file, String from, String to) throws IOException {
+    Path path = dataDir.resolve("data/" + file);
+    String xml = Files.readString(path, StandardCharsets.UTF_8);
+    assertTrue(xml.contains(from), from);
+    Files.writeString(path, xml.replace(from, to), StandardCharsets.UTF_8);
   }
 
   private void runGenerator() throws IOException, JAXBException {

@@ -236,9 +236,6 @@ class GeneratedSiteInvariantsTest {
   void everyWaypointIsAPlaceANamedPointOrABarePoint() throws JAXBException {
     List<String> wrong = new ArrayList<>();
     for (Endeavor endeavor : loadData().getEndeavors()) {
-      for (Waypoint waypoint : endeavor.getWaypointsOutsideEvents()) {
-        wrong.add("'" + endeavor.getTitle() + "', outside an event: " + waypoint);
-      }
       for (Waypoint waypoint : endeavor.getWaypoints()) {
         boolean place = waypoint.getLocation() != null;
         boolean coordinates = waypoint.getX() != null && waypoint.getY() != null;
@@ -252,8 +249,7 @@ class GeneratedSiteInvariantsTest {
       }
     }
     assertThat(wrong)
-        .as(
-            "a waypoint stands in an event and is a place (no name of its own, its coordinates), or has coordinates")
+        .as("a waypoint is a place (no name of its own, its coordinates), or has coordinates")
         .isEmpty();
   }
 
