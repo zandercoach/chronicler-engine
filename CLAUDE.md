@@ -20,16 +20,17 @@ Without arguments it reads `../chronicler-data-cfk` and writes `target/chronicle
 
 ## Instance configuration
 
-Everything that differs between instances lives in the data repo's `data/chronicler.xml`, read by `model/ChroniclerConfig`: `title`, `welcome`, `copyright`, `wiki` (`name`, `url`, optional `icon` in the instance's `img/`), `legal` (`imprint`, `privacy`), `map` (`enabled="true"` loads Google Maps, otherwise its text is shown — nothing from Google by default), `calendar` (`era`, `before`, `month` with `abbr`, `name`, `days`). Missing `chronicler.xml` or `calendar` stops the generator with a message — never add a silent default that brings instance-specific values back into the engine.
+Everything that differs between instances lives in the data repo's `data/chronicler.xml`, read by `model/ChroniclerConfig`: `title`, `welcome`, `copyright`, `wiki` (`name`, `url`, optional `icon` in the instance's `img/`), `legal` (`imprint`, `privacy`), `map` (`enabled="true"` draws the map with Leaflet and the instance's `av_tiles/`, a TMS pyramid of 256-pixel tiles; then `maxZoom`, the largest level, is required, `minZoom` and `attribution` are optional; otherwise its text is shown), `calendar` (`era`, `before`, `month` with `abbr`, `name`, `days`). Missing `chronicler.xml` or `calendar` stops the generator with a message — never add a silent default that brings instance-specific values back into the engine.
 
 ## Where things are
 
 - `cli/gen/xml/` — the generator: reads `chronicler.xml`, then `data.xml` (the calendar goes to JAXB via `setAdapter`), renders `tpl/*.vm` into pages.
 - `model/` — plain data: JAXB-annotated entities, `ChronicleCalendar` and `ChronicleDate`. No generator, no beans, no Velocity (enforced).
   A route `waypoint` is one of three: a place (`location=`, its coordinates come from the place; the place and the endeavor list each other), a named point without a page of its own (`name=` with `x`/`y`, labelled on the map), or a bare point (`x`/`y`) that only shapes the line. It stands in an event — the way to that event, or onwards after the last one — and was travelled by that event's members; the route is the events' ways in order. A place on a way and those who travelled it list each other.
+- **Map data from elsewhere** is a `<map>` in `data.xml` (`model/MapData`), typically a file the instance generates with a tool of its own: `route` per endeavor (a line `"x,y x,y …"` in map pixels, optional `miles` and `href`) replaces the line through the waypoints; `place` per location gives a link to another map; `linkText` names those links. The engine never fetches anything: it only draws and links what the instance brings.
 - `beans/` — page beans for the templates; `SiteBean` carries instance-wide values.
 - `links/` — internal and wiki links; the only package that uses the wiki parser (enforced). In every `description`, `InternalReferenceTagger` links each known name that stands as a word of its own: an ending (s, es, n, en, e, er, ern, erin, im) stays outside the link, compounds are not linked, the longer name wins, existing `[[...]]` links are left alone, and a page never links to its own subject.
-- `src/main/resources/tpl/` templates, `static/` CSS, JS and the engine's own icon.
+- `src/main/resources/tpl/` templates, `static/` CSS, JS and the engine's own icon. Pages with a map (`isMapShown()` on the bean) carry their data in a hidden list inside `.chronicler-map` (`tpl/inc_map.vm`); `static/js/chronicler-map.js` draws it. `static/js/leaflet.js` and `static/css/leaflet.css` are Leaflet 1.9.4, third-party (BSD-2, `leaflet.LICENSE.txt`): replace them whole, never edit them.
 - **`be/devijver/wikipedia/` is third-party code** (wikitext parser). Do not rename, tidy, format or analyse it; its form is its provenance. Every gate excludes it.
 
 ## Tests

@@ -2,82 +2,9 @@
 <html lang="de">
   <head>
 #parse("inc_head.vm")
-#if($site.mapEnabled)
-    <script src="https://maps.googleapis.com/maps/api/js?sensor=false"></script>
-    <script src="../js/projection.js"></script>
-    <script src="../js/maplabel.js"></script>
-    <script>
-      var avMapTypeOptions = {
-        getTileUrl: function(coord, zoom) {
-          var normalized = getNormalizedCoord(coord, zoom);
-          if (!normalized) {
-            return null;
-          }
-          var bound = Math.pow(2, zoom);
-          return '../av_tiles/' + zoom + '/' + normalized.x + '/' + (bound - normalized.y -1) + '.png';
-        },
-        tileSize: new google.maps.Size(TILE_SIZE, TILE_SIZE),
-        maxZoom: 6,
-        minZoom: 2,
-        radius: 1,
-        name: 'Aventurien'
-      };
-
-      var avMapType = new google.maps.ImageMapType(avMapTypeOptions);
-
-      function label(text, position, fontSize) {
-        var decoder = document.createElement('textarea');
-        decoder.innerHTML = text;
-        new MapLabel({text: decoder.value, position: position, map: map, fontSize: fontSize});
-      }
-
-      function initialize() {
-        var mapOptions = {
-          center: new google.maps.LatLng(0, 0),
-          zoom: 2,
-          streetViewControl: false,
-          mapTypeControlOptions: {
-            mapTypeIds: ['av']
-          }
-        };
-
-        map = new google.maps.Map(document.getElementById('map_canvas'), mapOptions);
-        map.mapTypes.set('av', avMapType);
-        map.setMapTypeId('av');
-        
-        var routeCoordinates;
-
-#foreach($endeavor in $bean.endeavors)
-        routeCoordinates = [
-
-  #foreach($waypoint in $endeavor.waypoints)
-          getLatLng($waypoint.x, $waypoint.y), // $!{waypoint.location.name}$!{waypoint.name}
-  #end
-        ];
-        new google.maps.Polyline({map: map, path: routeCoordinates, strokeColor: "#FF0000", strokeOpacity: 1.0, strokeWeight: 2});
-
-  #foreach($waypoint in $endeavor.waypoints)
-    #if($waypoint.name)
-        label("$waypoint.name", getLatLng($waypoint.x, $waypoint.y), 10);
-    #end
-  #end
-
-  #foreach($event in $endeavor.events)
-    #if($event.location)
-        label("$event.location.name", getLatLng($event.location.x, $event.location.y), 12);
-    #end
-  #end
-#end
-      }
-    </script>
-#end
   </head>
 
-#if($site.mapEnabled)
-  <body onload="initialize()">
-#else
   <body>
-#end
 #parse("inc_navigation.vm")
 
 <!-- CONTENT -->
@@ -85,11 +12,16 @@
       <div class="row">
         <div class="span12">
           <h2>$bean.pageTitle</h2>
+#if($site.mapEnabled && $bean.totalMiles)
+          <p>Gesamtstrecke der Helden: $bean.totalMiles#if($bean.measuredCount < $bean.endeavors.size()) (gemessen für $bean.measuredCount von $bean.endeavors.size() Abenteuern)#end</p>
+#end
           <hr />
         </div>
       </div>
 #if($site.mapEnabled)
-      <div id="map_canvas" style="width: 100%; height: 1200px; background-color: #11aed9;"></div>
+#set($mapEndeavors = $bean.endeavors)
+#set($mapHeight = 800)
+#parse("inc_map.vm")
 #elseif($site.mapNote)
       <div class="row">
         <div class="span12">

@@ -17,6 +17,7 @@
     </style>
     <link href="../css/bootstrap-responsive.css" rel="stylesheet">
     <link href="../css/chronicler.css" rel="stylesheet">
+    <link href="../css/leaflet.css" rel="stylesheet">
 
     <!-- HTML5 shim, for IE6-8 support of HTML5 elements -->
     <!--[if lt IE 9]>
@@ -70,6 +71,13 @@
         <hr />
           <h4>Kurzbeschreibung</h4>
           <p>Ein Ort, den noch kein Ereignis erreicht hat.</p>
+        <hr />
+          <h4>Lage</h4>
+          <div class="chronicler-map" style="height: 300px;" data-min-zoom="0" data-max-zoom="2" data-attribution="Karte: Ulmenau-Atlas (erfunden)">
+            <ul hidden>
+              <li data-marker="500,280" data-label="Unbetretene Lichtung"></li>
+            </ul>
+          </div>
         </div>
         <div class="span3">
           <div class="well sidebar-nav">
@@ -92,5 +100,7 @@
     <!-- JAVASCRIPT -->
     <script src="../js/jquery.js"></script>
     <script src="../js/bootstrap.js"></script>
+    <script src="../js/leaflet.js"></script>
+    <script src="../js/chronicler-map.js"></script>
   </body>
 </html>

@@ -14,6 +14,9 @@
     </style>
     <link href="../css/bootstrap-responsive.css" rel="stylesheet">
     <link href="../css/chronicler.css" rel="stylesheet">
+#if($site.mapEnabled && $bean.mapShown)
+    <link href="../css/leaflet.css" rel="stylesheet">
+#end
 #if($site.wikiIcon)
     <style type="text/css">a.chronicler-wiki-link { background-image: url("../img/$site.wikiIcon"); }</style>
 #end

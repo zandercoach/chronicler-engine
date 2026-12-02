@@ -19,6 +19,7 @@ public class Location extends ChroniclerObject {
   @XmlTransient private List<Event> events = new ArrayList<Event>();
   @XmlTransient private final SortedSet<Endeavor> routes = new TreeSet<Endeavor>();
   @XmlTransient private final SortedSet<Member> travellers = new TreeSet<Member>();
+  @XmlTransient private MapLink mapLink;
 
   public void add(Event event) {
     if (event != null) {
@@ -76,6 +77,20 @@ public class Location extends ChroniclerObject {
 
   public Integer getY() {
     return y;
+  }
+
+  /** Whether the place has a position on the map. */
+  public boolean isPlaced() {
+    return x != null && y != null;
+  }
+
+  /** The place on another map, or null. */
+  public MapLink getMapLink() {
+    return mapLink;
+  }
+
+  public void setMapLink(MapLink mapLink) {
+    this.mapLink = mapLink;
   }
 
   public void setEvents(List<Event> events) {

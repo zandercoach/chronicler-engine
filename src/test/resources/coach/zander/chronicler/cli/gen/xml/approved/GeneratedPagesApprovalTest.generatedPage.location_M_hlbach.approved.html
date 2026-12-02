@@ -17,6 +17,7 @@
     </style>
     <link href="../css/bootstrap-responsive.css" rel="stylesheet">
     <link href="../css/chronicler.css" rel="stylesheet">
+    <link href="../css/leaflet.css" rel="stylesheet">
 
     <!-- HTML5 shim, for IE6-8 support of HTML5 elements -->
     <!--[if lt IE 9]>
@@ -74,6 +75,13 @@
           <h4>Ereignisse</h4>
           <h5>12. Frostmond 1003 n. F. - M&uuml;hlbach - Ein F&uuml;hrer mit Preis</h5>
           <p>In der M&uuml;hle von M&uuml;hlbach nennt <a href="stakeholder_Mirela_vom_Mühlbach.html">Mirela vom Mühlbach</a> ihren Preis: &quot;die H&auml;lfte von allem, was der Turm hergibt&quot;. <a href="member_Jörn_Eisenfaust.html">Jörn Eisenfaust</a> feilscht, <a href="member_Alrik_Rabenstein.html">Alrik Rabenstein</a> zahlt.</p>
+        <hr />
+          <h4>Lage</h4>
+          <div class="chronicler-map" style="height: 300px;" data-min-zoom="0" data-max-zoom="2" data-attribution="Karte: Ulmenau-Atlas (erfunden)">
+            <ul hidden>
+              <li data-marker="400,300" data-label="M&uuml;hlbach"></li>
+            </ul>
+          </div>
         </div>
         <div class="span3">
           <div class="well sidebar-nav">
@@ -103,5 +111,7 @@
     <!-- JAVASCRIPT -->
     <script src="../js/jquery.js"></script>
     <script src="../js/bootstrap.js"></script>
+    <script src="../js/leaflet.js"></script>
+    <script src="../js/chronicler-map.js"></script>
   </body>
 </html>

@@ -136,6 +136,33 @@ class XmlStaticSiteGeneratorCharacterizationTest {
         .hasMessageContaining("calendar");
   }
 
+  @Test
+  void refusesAMapRouteForAnEndeavorNoListKnows() throws IOException {
+    breakData("map.xml", "endeavor=\"Der verlorene Zehnt\"", "endeavor=\"Der verlorene Zehn\"");
+
+    assertThatThrownBy(this::runGenerator)
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessageContaining("Der verlorene Zehn");
+  }
+
+  @Test
+  void refusesAMapLineThatIsNotPoints() throws IOException {
+    breakData("map.xml", "75.5,82", "75.5;82");
+
+    assertThatThrownBy(this::runGenerator)
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessageContaining("map.xml:");
+  }
+
+  @Test
+  void refusesAnEnabledMapWithoutMaxZoom() throws IOException {
+    breakData("chronicler.xml", " maxZoom=\"2\"", "");
+
+    assertThatThrownBy(this::runGenerator)
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessageContaining("maxZoom");
+  }
+
   private void breakData(String file, String from, String to) throws IOException {
     Path path = dataDir.resolve("data/" + file);
     String xml = Files.readString(path, StandardCharsets.UTF_8);

@@ -1,0 +1,88 @@
+package coach.zander.chronicler.model;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.math.BigDecimal;
+import org.junit.jupiter.api.Test;
+
+class MapDataTest {
+
+  @Test
+  void anEndeavorWithoutRouteDrawsItsWaypointsThatHaveAPosition() {
+    Endeavor endeavor = endeavorWith(point(60, 70), new Waypoint(), point(100, 100));
+
+    assertThat(endeavor.getMapLine()).isEqualTo("60,70 100,100");
+    assertThat(endeavor.getMiles()).isNull();
+    assertThat(endeavor.getMapLink()).isNull();
+  }
+
+  @Test
+  void anEndeavorWithoutAnyPositionDrawsNothing() {
+    assertThat(endeavorWith(new Waypoint()).getMapLine()).isNull();
+  }
+
+  @Test
+  void aRouteReplacesTheWaypointsAndBringsItsLengthAndLink() {
+    Endeavor endeavor = endeavorWith(point(60, 70), point(100, 100));
+    MapRoute route = new MapRoute();
+    route.setEndeavor(endeavor);
+    route.setLine("\n  60,70   75.5,82\n 100,100 ");
+    route.setMiles(new BigDecimal("12.5"));
+    route.setHref("https://atlas.example.org/route");
+    Location place = new Location();
+    MapPlace link = new MapPlace();
+    link.setLocation(place);
+    link.setHref("https://atlas.example.org/place");
+    MapData map = new MapData();
+    map.getRoutes().add(route);
+    map.getPlaces().add(link);
+
+    map.apply();
+
+    assertThat(endeavor.getMapLine()).isEqualTo("60,70 75.5,82 100,100");
+    assertThat(endeavor.getMiles()).isEqualByComparingTo("12.5");
+    assertThat(endeavor.getMapLink().getHref()).isEqualTo("https://atlas.example.org/route");
+    assertThat(endeavor.getMapLink().getText()).isNull();
+    assertThat(place.getMapLink().getHref()).isEqualTo("https://atlas.example.org/place");
+  }
+
+  @Test
+  void aRouteWithoutLineOrLinkKeepsTheWaypoints() {
+    Endeavor endeavor = endeavorWith(point(60, 70));
+    MapRoute route = new MapRoute();
+    route.setEndeavor(endeavor);
+    MapData map = new MapData();
+    map.getRoutes().add(route);
+
+    map.apply();
+
+    assertThat(endeavor.getMapLine()).isEqualTo("60,70");
+    assertThat(endeavor.getMapLink()).isNull();
+  }
+
+  @Test
+  void aPlaceIsPlacedOnlyWithBothCoordinates() {
+    Location place = new Location();
+    place.setX(1);
+    assertThat(place.isPlaced()).isFalse();
+    place.setY(2);
+    assertThat(place.isPlaced()).isTrue();
+  }
+
+  private static Waypoint point(int x, int y) {
+    Waypoint waypoint = new Waypoint();
+    waypoint.setX(x);
+    waypoint.setY(y);
+    return waypoint;
+  }
+
+  private static Endeavor endeavorWith(Waypoint... waypoints) {
+    Event event = new Event();
+    for (Waypoint waypoint : waypoints) {
+      event.getWaypoints().add(waypoint);
+    }
+    Endeavor endeavor = new Endeavor();
+    endeavor.add(event);
+    return endeavor;
+  }
+}

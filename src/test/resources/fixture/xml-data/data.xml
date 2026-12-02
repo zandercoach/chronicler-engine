@@ -8,6 +8,7 @@
 <!ENTITY stakeholdersXml SYSTEM "stakeholders.xml">
 <!ENTITY locationsXml SYSTEM "locations.xml">
 <!ENTITY sessionsXml SYSTEM "sessions.xml">
+<!ENTITY mapXml SYSTEM "map.xml">
 ]>
 
 <chroniclerData>
@@ -20,5 +21,7 @@
     &stakeholdersXml;
     &locationsXml;
     &sessionsXml;
+
+    &mapXml;
 
 </chroniclerData>

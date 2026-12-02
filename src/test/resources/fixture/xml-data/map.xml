@@ -1,0 +1,4 @@
+<map linkText="Im Ulmenau-Atlas öffnen">
+    <route endeavor="Der verlorene Zehnt" miles="1234.56" href="https://atlas.example.org/?route=Eichenkreuz~Graufurt&amp;wege=land">60,70 75.5,82 88,91 100,100</route>
+    <place location="Graufurt" href="https://atlas.example.org/?ort=Graufurt&amp;zoom=5"/>
+</map>

@@ -1,6 +1,7 @@
 package coach.zander.chronicler.beans;
 
 import coach.zander.chronicler.model.ChroniclerConfig;
+import coach.zander.chronicler.model.Endeavor;
 import coach.zander.chronicler.model.Session;
 import java.util.Calendar;
 import java.util.Date;
@@ -64,7 +65,7 @@ public class SiteBean {
     return years;
   }
 
-  /** Whether the map page loads Google Maps; only when the instance enables it. */
+  /** Whether the pages draw the map; only when the instance enables it. */
   public boolean isMapEnabled() {
     return config.getMap() != null && config.getMap().isEnabled();
   }
@@ -72,6 +73,25 @@ public class SiteBean {
   /** The text the map page shows instead of the map, or null. */
   public String getMapNote() {
     return config.getMap() == null ? null : config.getMap().getNote();
+  }
+
+  public int getMapMinZoom() {
+    return config.getMap() == null ? 0 : config.getMap().getMinZoom();
+  }
+
+  /** The largest zoom level of the tiles; its pixels are the coordinates of the data. */
+  public Integer getMapMaxZoom() {
+    return config.getMap() == null ? null : config.getMap().getMaxZoom();
+  }
+
+  /** Credit for the map material, or null. */
+  public String getMapAttribution() {
+    return config.getMap() == null ? null : config.getMap().getAttribution();
+  }
+
+  /** The length of an endeavor's way, e.g. "1.235 Meilen", or null. */
+  public String miles(Endeavor endeavor) {
+    return Miles.format(endeavor.getMiles());
   }
 
   /** URL of the imprint, or null when the instance configures none. */

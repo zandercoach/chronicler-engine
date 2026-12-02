@@ -3,6 +3,7 @@ package coach.zander.chronicler.model;
 import jakarta.xml.bind.annotation.XmlElement;
 import jakarta.xml.bind.annotation.XmlElementWrapper;
 import jakarta.xml.bind.annotation.XmlRootElement;
+import java.util.ArrayList;
 import java.util.List;
 
 @XmlRootElement
@@ -13,6 +14,7 @@ public class ChroniclerData {
   private List<Creature> creatures;
   private List<Endeavor> endeavors;
   private List<Session> sessions;
+  private List<MapData> maps = new ArrayList<MapData>();
 
   @XmlElement(name = "endeavor")
   public List<Endeavor> getEndeavors() {
@@ -47,6 +49,16 @@ public class ChroniclerData {
   @XmlElement(name = "session")
   public List<Session> getSessions() {
     return sessions;
+  }
+
+  /** Map data from elsewhere; empty when the instance brings none. */
+  @XmlElement(name = "map")
+  public List<MapData> getMaps() {
+    return maps;
+  }
+
+  public void setMaps(List<MapData> maps) {
+    this.maps = maps == null ? new ArrayList<MapData>() : maps;
   }
 
   public void setEndeavors(List<Endeavor> endeavors) {

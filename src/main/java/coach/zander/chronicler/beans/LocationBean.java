@@ -11,6 +11,12 @@ public class LocationBean extends ChroniclerObjectBean {
     return getLocation();
   }
 
+  /** A place with a position shows it on the map. */
+  @Override
+  public boolean isMapShown() {
+    return location.isPlaced();
+  }
+
   public Location getLocation() {
     return location;
   }
