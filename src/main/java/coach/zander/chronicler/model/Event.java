@@ -10,7 +10,7 @@ import java.util.List;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 
-@XmlType(propOrder = {"title", "description", "stakeholders", "members", "creatures"})
+@XmlType(propOrder = {"title", "description", "stakeholders", "members", "creatures", "waypoints"})
 public class Event extends ChroniclerActivity {
   @XmlTransient private Endeavor endeavor;
   @XmlIDREF @XmlAttribute private Location location;
@@ -45,6 +45,10 @@ public class Event extends ChroniclerActivity {
     }
   }
 
+  /** The way travelled during this event, by its members. */
+  @XmlElement(name = "waypoint")
+  private List<Waypoint> waypoints = new ArrayList<Waypoint>();
+
   public Endeavor getEndeavor() {
     return endeavor;
   }
@@ -59,6 +63,10 @@ public class Event extends ChroniclerActivity {
 
   public List<Stakeholder> getStakeholders() {
     return stakeholders;
+  }
+
+  public List<Waypoint> getWaypoints() {
+    return waypoints;
   }
 
   public Location getLocation() {

@@ -243,14 +243,31 @@ public class XmlStaticSiteGenerator {
           location.add(event);
         }
       }
-      for (Waypoint waypoint : endeavor.getWaypoints()) {
-        if (waypoint.getLocation() != null) {
-          waypoint.getLocation().addRoute(endeavor);
-        }
+      if (!endeavor.getWaypointsOutsideEvents().isEmpty()) {
+        throw new IllegalStateException(
+            "Waypoint outside an event in '"
+                + endeavor.getTitle()
+                + "': every waypoint belongs in the event whose way it is.");
       }
+      linkRoute(endeavor);
     }
 
     return data;
+  }
+
+  /** Places on the route list the endeavor and those who travelled the way, and they the place. */
+  private static void linkRoute(Endeavor endeavor) {
+    for (Waypoint waypoint : endeavor.getWaypoints()) {
+      Location place = waypoint.getLocation();
+      if (place == null) {
+        continue;
+      }
+      place.addRoute(endeavor);
+      for (Member member : waypoint.getTravellers()) {
+        place.addTraveller(member);
+        member.addRoutePlace(place);
+      }
+    }
   }
 
   public void initialize(

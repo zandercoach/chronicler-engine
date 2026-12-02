@@ -7,8 +7,8 @@
             <stakeholder>Bosper der Fuhrmann</stakeholder>
             <member>Alrik Rabenstein</member>
             <creature>Furtnix</creature>
+            <waypoint x="60" y="70" name="Eichenkreuz"/>
+            <waypoint location="Graufurt"/>
         </event>
-        <waypoint x="60" y="70" name="Eichenkreuz"/>
-        <waypoint location="Graufurt"/>
         <session>2023-11-17</session>
     </endeavor>
