@@ -23,6 +23,7 @@ public class Waypoint {
   @XmlAttribute private Integer x;
   @XmlAttribute private Integer y;
   @XmlAttribute private String name;
+  @XmlAttribute private String travel;
 
   public Endeavor getEndeavor() {
     return endeavor;
@@ -48,6 +49,15 @@ public class Waypoint {
 
   public String getName() {
     return name;
+  }
+
+  /**
+   * How the way to this point was travelled, and onwards until a later point says otherwise: {@code
+   * land}, {@code river}, {@code sea} or several of them comma-separated, or {@code any}. Null when
+   * this point does not change it.
+   */
+  public String getTravel() {
+    return travel;
   }
 
   public Integer getX() {
@@ -78,6 +88,10 @@ public class Waypoint {
     this.name = name;
   }
 
+  public void setTravel(String travel) {
+    this.travel = travel;
+  }
+
   public void setX(Integer x) {
     this.x = x;
   }
@@ -92,6 +106,7 @@ public class Waypoint {
     builder.append("endeavor", endeavor == null ? "<null>" : endeavor.getTitle());
     builder.append("location", location == null ? "<null>" : location.getName());
     builder.append("name", name);
+    builder.append("travel", travel);
     builder.append("x", getX());
     builder.append("y", getY());
     return builder.toString();

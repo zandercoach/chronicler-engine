@@ -18,7 +18,7 @@ Ein zweiter Absatz, damit auch Zeilenumbrüche in einer Beschreibung abgedeckt s
             <member>Jörn Eisenfaust</member>
             <creature>Moorlicht</creature>
             <creature>Furtnix</creature>
-            <waypoint location="Turm im Nebelmoor"/>
+            <waypoint location="Turm im Nebelmoor" travel="river"/>
         </event>
         <event date="3.FLU 1003 n. F.">
             <title>Rückweg ohne Karte</title>

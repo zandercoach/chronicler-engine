@@ -34,6 +34,15 @@ class WaypointTest {
   }
 
   @Test
+  void aPointCarriesHowItWasReached() {
+    Waypoint waypoint = new Waypoint();
+    waypoint.setTravel("river,sea");
+
+    assertThat(waypoint.getTravel()).isEqualTo("river,sea");
+    assertThat(waypoint.toString()).contains("travel=river,sea");
+  }
+
+  @Test
   void aPointWithoutPlaceOrCoordinatesHasNone() {
     Waypoint waypoint = new Waypoint();
 

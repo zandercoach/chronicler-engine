@@ -146,13 +146,24 @@
     <xs:attribute name="wikiPage" type="xs:string"/>
   </xs:complexType>
 
-  <!-- A point of the way: a place (location), a named point (name, x, y) or a bare point (x, y). -->
+  <!--
+    A point of the way: a place (location), a named point (name, x, y) or a bare point (x, y).
+    travel: how the way to this point was travelled, and onwards until a later point says otherwise;
+    "any" leaves it open again, as it is at the start of every endeavor.
+  -->
   <xs:complexType name="waypoint">
     <xs:attribute name="location" type="text"/>
     <xs:attribute name="name" type="text"/>
     <xs:attribute name="x" type="xs:nonNegativeInteger"/>
     <xs:attribute name="y" type="xs:nonNegativeInteger"/>
+    <xs:attribute name="travel" type="travel"/>
   </xs:complexType>
+
+  <xs:simpleType name="travel">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="any|(land|river|sea)(,(land|river|sea)){0,2}"/>
+    </xs:restriction>
+  </xs:simpleType>
 
   <!--
     Map data from elsewhere: per endeavor a line in map pixels ("x,y x,y ...") with its length in
