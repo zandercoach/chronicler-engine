@@ -72,7 +72,7 @@
   }
 
   function label(map, at, text, href, color) {
-    return L.circleMarker(at, {radius: 3, color: color, weight: 1, fillOpacity: 1})
+    L.circleMarker(at, {radius: 3, color: color, weight: 1, fillOpacity: 1})
       .bindTooltip(link(text, href), {permanent: true, direction: 'right', className: 'chronicler-map-label', interactive: !!href})
       .bindPopup(link(text, href))
       .addTo(map);
@@ -123,15 +123,18 @@
           .bindTooltip(escape(data.label || ''), {permanent: true, direction: 'right', className: 'chronicler-map-label'})
           .addTo(map);
       } else if (data.label && data.at) {
+        /* A place seen again moves to the end with the newer colour, so it is drawn on top. */
         var key = data.label + '@' + data.at;
-        if (labelled[key]) {
-          labelled[key].setStyle({color: color}).bringToFront();
-        } else {
-          labelled[key] = label(map, point(data.at), data.label, data.href, color);
-          labels++;
-          bounds.extend(point(data.at));
-        }
+        delete labelled[key];
+        labelled[key] = {at: point(data.at), text: data.label, href: data.href, color: color};
+        bounds.extend(point(data.at));
       }
+    });
+
+    Object.keys(labelled).forEach(function (key) {
+      var place = labelled[key];
+      label(map, place.at, place.text, place.href, place.color);
+      labels++;
     });
 
     thinOut(map, element, labels, maxZoom);
