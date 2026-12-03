@@ -16,6 +16,7 @@ public class Event extends ChroniclerActivity {
   @XmlTransient private Endeavor endeavor;
   @XmlIDREF @XmlAttribute private Location location;
   @XmlTransient private MapLeg leg;
+  @XmlTransient private List<MapLeg> joins = new ArrayList<MapLeg>();
 
   @XmlElement(name = "stakeholder")
   @XmlIDREF
@@ -87,6 +88,20 @@ public class Event extends ChroniclerActivity {
 
   public void setLeg(MapLeg leg) {
     this.leg = leg;
+  }
+
+  /** Whether the instance gives the way to this event. */
+  boolean hasLeg() {
+    return leg != null;
+  }
+
+  /** The instance's joins for this event: the ways of heroes who meet the others again here. */
+  List<MapLeg> joins() {
+    return joins;
+  }
+
+  public void setJoins(List<MapLeg> joins) {
+    this.joins = joins;
   }
 
   public void setEndeavor(Endeavor endeavor) {

@@ -8,15 +8,22 @@ import java.util.TreeSet;
 
 /**
  * One line of an endeavor on the map: events that each continue from the one before, travelled by
- * their members. Heroes who part get a way each; see {@link Endeavor#getWays()}.
+ * those who reached them on it. Heroes who part get a way each; see {@link Endeavor#getWays()}.
  */
 public final class Way {
 
-  private final List<Event> events = new ArrayList<Event>();
+  /** One event reached on this way, by whom, and how far it was. */
+  record Step(Event event, List<Member> members, BigDecimal miles) {}
+
+  private final List<Step> steps = new ArrayList<Step>();
   private final List<String> points = new ArrayList<String>();
 
-  /** The events of this way, in order. */
+  /** The events reached on this way, in order. */
   public List<Event> getEvents() {
+    List<Event> events = new ArrayList<Event>();
+    for (Step step : steps) {
+      events.add(step.event());
+    }
     return events;
   }
 
@@ -28,8 +35,8 @@ public final class Way {
   /** Everyone who travelled on this way, by name. */
   public List<Member> getMembers() {
     SortedSet<Member> members = new TreeSet<Member>();
-    for (Event event : events) {
-      members.addAll(event.getMembers());
+    for (Step step : steps) {
+      members.addAll(step.members());
     }
     return new ArrayList<Member>(members);
   }
@@ -43,19 +50,23 @@ public final class Way {
     return String.join(", ", names);
   }
 
-  /** The length in miles: the events' legs added up, or null when none has a length. */
+  /** The length in miles: its steps added up, or null when none has a length. */
   public BigDecimal getMiles() {
     BigDecimal miles = null;
-    for (Event event : events) {
-      if (event.getMiles() != null) {
-        miles = miles == null ? event.getMiles() : event.getMiles().add(miles);
+    for (Step step : steps) {
+      if (step.miles() != null) {
+        miles = miles == null ? step.miles() : step.miles().add(miles);
       }
     }
     return miles;
   }
 
-  void add(Event event, List<String> line) {
-    events.add(event);
+  List<Step> steps() {
+    return steps;
+  }
+
+  void add(Step step, List<String> line) {
+    steps.add(step);
     for (String point : line) {
       if (points.isEmpty() || !points.get(points.size() - 1).equals(point)) {
         points.add(point);

@@ -168,22 +168,17 @@
   <!--
     Map data from elsewhere: per endeavor a route with a leg per event with a way, in the events'
     order (the way to that event in map pixels, "x,y x,y ...", from where its heroes came from, with
-    its length in miles), per place a link to another map. linkText is the text of every link here.
+    its length in miles), each followed by a join per group of heroes who meet the others again at
+    that event (their way from its end to the event's last point); per place a link to another map.
+    linkText is the text of every link here.
   -->
   <xs:complexType name="map">
     <xs:sequence>
       <xs:element name="route" minOccurs="0" maxOccurs="unbounded">
         <xs:complexType>
-          <xs:sequence>
-            <xs:element name="leg" minOccurs="0" maxOccurs="unbounded">
-              <xs:complexType>
-                <xs:simpleContent>
-                  <xs:extension base="line">
-                    <xs:attribute name="miles" type="xs:decimal"/>
-                  </xs:extension>
-                </xs:simpleContent>
-              </xs:complexType>
-            </xs:element>
+          <xs:sequence minOccurs="0" maxOccurs="unbounded">
+            <xs:element name="leg" type="leg"/>
+            <xs:element name="join" type="leg" minOccurs="0" maxOccurs="unbounded"/>
           </xs:sequence>
           <xs:attribute name="endeavor" type="text" use="required"/>
           <xs:attribute name="href" type="xs:anyURI"/>
@@ -197,6 +192,15 @@
       </xs:element>
     </xs:sequence>
     <xs:attribute name="linkText" type="text"/>
+  </xs:complexType>
+
+  <!-- A way in map pixels with its length in miles. -->
+  <xs:complexType name="leg">
+    <xs:simpleContent>
+      <xs:extension base="line">
+        <xs:attribute name="miles" type="xs:decimal"/>
+      </xs:extension>
+    </xs:simpleContent>
   </xs:complexType>
 
   <!-- Points in map pixels, "x,y" each, separated by white space. -->
