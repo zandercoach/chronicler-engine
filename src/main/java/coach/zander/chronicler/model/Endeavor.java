@@ -18,7 +18,6 @@ public class Endeavor extends ChroniclerActivity {
   @XmlElement(name = "session")
   private final List<Session> sessions = new ArrayList<Session>();
 
-  @XmlTransient private MapRoute mapRoute;
   @XmlTransient private MapLink mapLink;
 
   public void add(Event event) {
@@ -99,28 +98,32 @@ public class Endeavor extends ChroniclerActivity {
   }
 
   /**
-   * The line the map draws for this endeavor, {@code "x,y x,y ..."}: the instance's own line where
-   * it gives one, otherwise the waypoints that have a position. Null when there is nothing to draw.
+   * The endeavor's lines on the map, oldest first. Each event continues from the latest earlier
+   * event with a way that one of its members was part of, so heroes who part get a way each and the
+   * events can stay in the order they happened; an event without members continues from the one
+   * before. An event that continues from the end of a way extends it; any other starts a way of its
+   * own. Events without a point to draw take no part.
    */
-  public String getMapLine() {
-    if (mapRoute != null && !mapRoute.getLine().isEmpty()) {
-      return mapRoute.getLine();
-    }
-    StringBuilder line = new StringBuilder();
-    for (Waypoint waypoint : getWaypoints()) {
-      if (waypoint.getX() != null && waypoint.getY() != null) {
-        if (line.length() > 0) {
-          line.append(' ');
-        }
-        line.append(waypoint.getX()).append(',').append(waypoint.getY());
-      }
-    }
-    return line.length() == 0 ? null : line.toString();
+  public List<Way> getWays() {
+    return Ways.of(events);
   }
 
-  /** The length of the way in miles, or null when the instance gives none. */
-  public BigDecimal getMiles() {
-    return mapRoute == null ? null : mapRoute.getMiles();
+  /** The events with at least one point to draw, in order: those a route has a leg for. */
+  public List<Event> getEventsWithWay() {
+    return Ways.withWay(events);
+  }
+
+  /** Whether the instance gives lengths for this endeavor. */
+  public boolean isMeasured() {
+    return Ways.measured(events);
+  }
+
+  /**
+   * How far a member travelled in this endeavor: the lengths of the ways to the events they were
+   * part of, added up; null when none of them has a length.
+   */
+  public BigDecimal getMiles(Member member) {
+    return Ways.miles(events, member);
   }
 
   /** The way on another map, or null. */
@@ -128,8 +131,31 @@ public class Endeavor extends ChroniclerActivity {
     return mapLink;
   }
 
+  /**
+   * Hands each leg of the route to its event, in order.
+   *
+   * @throws IllegalStateException when the route has legs, but not one per event with a way: the
+   *     map data is older than the endeavor
+   */
   public void setMapRoute(MapRoute mapRoute) {
-    this.mapRoute = mapRoute;
+    List<MapLeg> legs = mapRoute.getLegs();
+    if (legs.isEmpty()) {
+      return;
+    }
+    List<Event> withWay = getEventsWithWay();
+    if (legs.size() != withWay.size()) {
+      throw new IllegalStateException(
+          "Map data for \""
+              + getTitle()
+              + "\" has "
+              + legs.size()
+              + " legs for "
+              + withWay.size()
+              + " events with a way: generate it again.");
+    }
+    for (int i = 0; i < legs.size(); i++) {
+      withWay.get(i).setLeg(legs.get(i));
+    }
   }
 
   public void setMapLink(MapLink mapLink) {

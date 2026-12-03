@@ -45,6 +45,12 @@ a.chronicler-wiki-link {
   padding-left: 20px;
 }
 
+.chronicler-miles td + td,
+.chronicler-miles th + th {
+  text-align: right;
+  white-space: nowrap;
+}
+
 .chronicler-map {
   margin-bottom: 20px;
   background-color: #11aed9;

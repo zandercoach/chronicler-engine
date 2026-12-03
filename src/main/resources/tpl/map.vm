@@ -12,8 +12,8 @@
       <div class="row">
         <div class="span12">
           <h2>$bean.pageTitle</h2>
-#if($site.mapEnabled && $bean.totalMiles)
-          <p>Gesamtstrecke der Helden: $bean.totalMiles#if($bean.measuredCount < $bean.endeavors.size()) (gemessen für $bean.measuredCount von $bean.endeavors.size() Abenteuern)#end</p>
+#if($site.mapEnabled && !$bean.travellers.isEmpty())
+          <p>Gesamtstrecke der Helden: #foreach($member in $bean.travellers)<a href="$resolver.resolveUrlFor($member)">$member.name</a> $bean.miles($member)#if($foreach.hasNext) · #end#end#if($bean.measuredCount < $bean.endeavors.size()) (gemessen für $bean.measuredCount von $bean.endeavors.size() Abenteuern)#end</p>
 #end
           <hr />
         </div>

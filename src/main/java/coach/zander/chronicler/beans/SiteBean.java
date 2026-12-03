@@ -3,6 +3,7 @@ package coach.zander.chronicler.beans;
 import coach.zander.chronicler.model.ChroniclerConfig;
 import coach.zander.chronicler.model.Endeavor;
 import coach.zander.chronicler.model.Session;
+import coach.zander.chronicler.model.Way;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
@@ -89,9 +90,18 @@ public class SiteBean {
     return config.getMap() == null ? null : config.getMap().getAttribution();
   }
 
-  /** The length of an endeavor's way, e.g. "1.235 Meilen", or null. */
-  public String miles(Endeavor endeavor) {
-    return Miles.format(endeavor.getMiles());
+  /**
+   * How far the heroes travelled in an endeavor: one length when they all travelled the same, e.g.
+   * "1.235 Meilen", otherwise one line per length with those who travelled it, longest first, e.g.
+   * "Alrik, Jörn: 1.235 Meilen". Empty when the endeavor has no lengths.
+   */
+  public List<String> miles(Endeavor endeavor) {
+    return Miles.byMember(endeavor);
+  }
+
+  /** The length of a way on the map, e.g. "1.235 Meilen", or null. */
+  public String miles(Way way) {
+    return Miles.format(way.getMiles());
   }
 
   /** URL of the imprint, or null when the instance configures none. */

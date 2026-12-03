@@ -1,10 +1,11 @@
 /*
  * Draws every .chronicler-map on the page with Leaflet. The page states what to draw in a hidden
  * list inside the element:
- *   data-line="x,y x,y ..." (data-title, data-href, data-miles)  a way, with a popup
+ *   data-line="x,y x,y ..." (data-title, data-href, data-miles, data-members)  a way, with a popup
+ *     data-continued: another way of the same endeavor, drawn in its colour
  *   data-label="..." data-at="x,y" (data-href)                  a labelled point
  *   data-marker="x,y" data-label="..."                          the place the page is about
- * Ways come oldest first: the newest is drawn on top in COLOR, older ones fade towards OLDEST.
+ * Endeavors come oldest first: the newest is drawn on top in COLOR, older ones fade towards OLDEST.
  * A labelled point takes the colour of its way; on several ways, that of the newest.
  * Coordinates are pixels of the largest zoom level, origin top left. The tiles are the instance's
  * av_tiles/, a TMS pyramid of 256-pixel tiles.
@@ -107,14 +108,18 @@
     var labelled = {};
     var labels = 0;
     var marker = null;
-    var ways = element.querySelectorAll('li[data-line]').length;
+    var ways = element.querySelectorAll('li[data-line]:not([data-continued])').length;
     var way = 0;
     var color = COLOR;
     element.querySelectorAll('li').forEach(function (item) {
       var data = item.dataset;
       if (data.line) {
-        var title = link(data.title || '', data.href) + (data.miles ? '<br>' + escape(data.miles) : '');
-        color = shade(way++, ways);
+        var title = link(data.title || '', data.href) +
+          (data.members ? '<br>' + escape(data.members) : '') +
+          (data.miles ? '<br>' + escape(data.miles) : '');
+        if (!('continued' in data)) {
+          color = shade(way++, ways);
+        }
         var polyline = L.polyline(line(data.line), {color: color, weight: 3}).bindPopup(title).addTo(map);
         bounds.extend(polyline.getBounds());
       } else if (data.marker) {
