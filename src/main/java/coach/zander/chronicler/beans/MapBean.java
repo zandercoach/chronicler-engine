@@ -2,10 +2,12 @@ package coach.zander.chronicler.beans;
 
 import coach.zander.chronicler.model.ChronicleDate;
 import coach.zander.chronicler.model.Endeavor;
-import java.math.BigDecimal;
+import coach.zander.chronicler.model.Member;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.SortedSet;
+import java.util.TreeSet;
 
 public class MapBean extends ChroniclerPageBean {
   private String map;
@@ -44,22 +46,33 @@ public class MapBean extends ChroniclerPageBean {
     return map;
   }
 
-  /** All endeavors' lengths added up, or null when none has one. */
-  public String getTotalMiles() {
-    BigDecimal total = null;
+  /** Every member who travelled a measured way, the farthest first. */
+  public List<Member> getTravellers() {
+    SortedSet<Member> members = new TreeSet<Member>();
     for (Endeavor endeavor : endeavors) {
-      if (endeavor.getMiles() != null) {
-        total = total == null ? endeavor.getMiles() : total.add(endeavor.getMiles());
+      members.addAll(endeavor.getMembers());
+    }
+    List<Member> travellers = new ArrayList<Member>();
+    for (Member member : members) {
+      if (Miles.total(member, endeavors) != null) {
+        travellers.add(member);
       }
     }
-    return Miles.format(total);
+    travellers.sort(
+        Comparator.comparing((Member member) -> Miles.total(member, endeavors)).reversed());
+    return travellers;
   }
 
-  /** How many endeavors have a length. */
+  /** How far a member travelled in all endeavors, e.g. "1.235 Meilen", or null. */
+  public String miles(Member member) {
+    return Miles.format(Miles.total(member, endeavors));
+  }
+
+  /** How many endeavors have lengths. */
   public int getMeasuredCount() {
     int count = 0;
     for (Endeavor endeavor : endeavors) {
-      if (endeavor.getMiles() != null) {
+      if (endeavor.isMeasured()) {
         count++;
       }
     }

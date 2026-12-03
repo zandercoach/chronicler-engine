@@ -1,0 +1,12 @@
+#if($site.mapEnabled && $bean.totalMiles)
+        <hr />
+          <h4>Wege</h4>
+          <table class="table table-condensed chronicler-miles">
+#foreach($endeavor in $bean.member.endeavors)
+#if($bean.miles($endeavor))
+            <tr><td><a href="$resolver.resolveUrlFor($endeavor)">$endeavor.title</a></td><td>$bean.miles($endeavor)</td></tr>
+#end
+#end
+            <tr><th>Gesamt</th><th>$bean.totalMiles</th></tr>
+          </table>
+#end

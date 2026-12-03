@@ -1,9 +1,12 @@
-## The map: the lines of $mapEndeavors with their labels, and $mapMarker if set. chronicler-map.js draws it.
+## The map: the ways of $mapEndeavors with their labels, and $mapMarker if set. chronicler-map.js draws it.
           <div class="chronicler-map" style="height: ${mapHeight}px;" data-min-zoom="$site.mapMinZoom" data-max-zoom="$site.mapMaxZoom"#if($site.mapAttribution) data-attribution="$site.mapAttribution"#end>
             <ul hidden>
 #foreach($endeavor in $mapEndeavors)
-#if($endeavor.mapLine)
-              <li data-line="$endeavor.mapLine" data-title="$endeavor.title" data-href="$resolver.resolveUrlFor($endeavor)"#if($site.miles($endeavor)) data-miles="$site.miles($endeavor)"#end></li>
+#set($ways = $endeavor.ways)
+#if(!$ways.isEmpty())
+#foreach($way in $ways)
+              <li data-line="$way.line" data-title="$endeavor.title" data-href="$resolver.resolveUrlFor($endeavor)"#if($foreach.index > 0) data-continued#end#if($site.miles($way)) data-miles="$site.miles($way)"#end#if($ways.size() > 1) data-members="$way.memberNames"#end></li>
+#end
 #foreach($waypoint in $endeavor.waypoints)
 #if($waypoint.name)
               <li data-label="$waypoint.name" data-at="$waypoint.x,$waypoint.y"></li>

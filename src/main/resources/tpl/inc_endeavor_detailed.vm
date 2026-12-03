@@ -1,8 +1,12 @@
 #if($site.mapEnabled && $bean.mapShown)
           <hr />
           <h4>Weg</h4>
-#if($site.miles($bean.endeavor) || $bean.endeavor.mapLink)
-          <p>#if($site.miles($bean.endeavor))$site.miles($bean.endeavor)#end#if($site.miles($bean.endeavor) && $bean.endeavor.mapLink) · #end#if($bean.endeavor.mapLink)<a href="$bean.endeavor.mapLink.href" target="map">#if($bean.endeavor.mapLink.text)$bean.endeavor.mapLink.text#{else}Auf externer Karte öffnen#end</a>#end</p>
+#set($miles = $site.miles($bean.endeavor))
+#if($miles.size() > 1)
+          <p>#foreach($line in $miles)$line#if($foreach.hasNext)<br />#end#end</p>
+#end
+#if($miles.size() == 1 || $bean.endeavor.mapLink)
+          <p>#if($miles.size() == 1)$miles.get(0)#end#if($miles.size() == 1 && $bean.endeavor.mapLink) · #end#if($bean.endeavor.mapLink)<a href="$bean.endeavor.mapLink.href" target="map">#if($bean.endeavor.mapLink.text)$bean.endeavor.mapLink.text#{else}Auf externer Karte öffnen#end</a>#end</p>
 #end
 #set($mapEndeavors = [$bean.endeavor])
 #set($mapHeight = 400)

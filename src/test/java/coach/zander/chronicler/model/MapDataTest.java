@@ -12,23 +12,25 @@ class MapDataTest {
   void anEndeavorWithoutRouteDrawsItsWaypointsThatHaveAPosition() {
     Endeavor endeavor = endeavorWith(point(60, 70), new Waypoint(), point(100, 100));
 
-    assertThat(endeavor.getMapLine()).isEqualTo("60,70 100,100");
-    assertThat(endeavor.getMiles()).isNull();
+    assertThat(endeavor.getWays().get(0).getLine()).isEqualTo("60,70 100,100");
+    assertThat(endeavor.isMeasured()).isFalse();
     assertThat(endeavor.getMapLink()).isNull();
   }
 
   @Test
   void anEndeavorWithoutAnyPositionDrawsNothing() {
-    assertThat(endeavorWith(new Waypoint()).getMapLine()).isNull();
+    assertThat(endeavorWith(new Waypoint()).getWays()).isEmpty();
   }
 
   @Test
-  void aRouteReplacesTheWaypointsAndBringsItsLengthAndLink() {
+  void aRouteReplacesTheWaypointsAndBringsItsLengthsAndLink() {
     Endeavor endeavor = endeavorWith(point(60, 70), point(100, 100));
     MapRoute route = new MapRoute();
     route.setEndeavor(endeavor);
-    route.setLine("\n  60,70   75.5,82\n 100,100 ");
-    route.setMiles(new BigDecimal("12.5"));
+    MapLeg leg = new MapLeg();
+    leg.setLine("\n  60,70   75.5,82\n 100,100 ");
+    leg.setMiles(new BigDecimal("12.5"));
+    route.getLegs().add(leg);
     route.setHref("https://atlas.example.org/route");
     Location place = new Location();
     MapPlace link = new MapPlace();
@@ -40,8 +42,8 @@ class MapDataTest {
 
     map.apply();
 
-    assertThat(endeavor.getMapLine()).isEqualTo("60,70 75.5,82 100,100");
-    assertThat(endeavor.getMiles()).isEqualByComparingTo("12.5");
+    assertThat(endeavor.getWays().get(0).getLine()).isEqualTo("60,70 75.5,82 100,100");
+    assertThat(endeavor.getWays().get(0).getMiles()).isEqualByComparingTo("12.5");
     assertThat(endeavor.getMapLink().getHref()).isEqualTo("https://atlas.example.org/route");
     assertThat(endeavor.getMapLink().getText()).isNull();
     assertThat(place.getMapLink().getHref()).isEqualTo("https://atlas.example.org/place");
@@ -57,7 +59,7 @@ class MapDataTest {
 
     map.apply();
 
-    assertThat(endeavor.getMapLine()).isEqualTo("60,70");
+    assertThat(endeavor.getWays().get(0).getLine()).isEqualTo("60,70");
     assertThat(endeavor.getMapLink()).isNull();
   }
 
@@ -69,7 +71,7 @@ class MapDataTest {
     place.setName("Graufurt");
     MapRoute route = new MapRoute();
     route.setEndeavorTitle("Der verlorene Zehnt");
-    route.setMiles(BigDecimal.ONE);
+    route.getLegs().add(new MapLeg());
     MapPlace link = new MapPlace();
     link.setLocationName("Graufurt");
     link.setHref("https://atlas.example.org/place");
@@ -79,7 +81,8 @@ class MapDataTest {
 
     map.apply(List.of(endeavor), List.of(place));
 
-    assertThat(endeavor.getMiles()).isEqualByComparingTo("1");
+    assertThat(endeavor.getEventsWithWay().get(0).getMiles()).isNull();
+    assertThat(route.getEndeavor()).isSameAs(endeavor);
     assertThat(place.getMapLink().getHref()).isEqualTo("https://atlas.example.org/place");
   }
 

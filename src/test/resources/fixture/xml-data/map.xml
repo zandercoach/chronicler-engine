@@ -1,4 +1,11 @@
 <map linkText="Im Ulmenau-Atlas öffnen">
-    <route endeavor="Der verlorene Zehnt" miles="1234.56" href="https://atlas.example.org/?route=Eichenkreuz~Graufurt&amp;wege=land">60,70 75.5,82 88,91 100,100</route>
+    <route endeavor="Der verlorene Zehnt" href="https://atlas.example.org/?route=Eichenkreuz~Graufurt&amp;wege=land">
+        <leg miles="1234.56">60,70 75.5,82 88,91 100,100</leg>
+    </route>
+    <route endeavor="Der Turm im Nebelmoor">
+        <leg miles="0">400,300</leg>
+        <leg miles="12.4">400,300 430,325 460,340</leg>
+        <leg miles="8.7">460,340 440,322 420,310</leg>
+    </route>
     <place location="Graufurt" href="https://atlas.example.org/?ort=Graufurt&amp;zoom=5"/>
 </map>

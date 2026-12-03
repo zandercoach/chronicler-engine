@@ -5,6 +5,7 @@ import jakarta.xml.bind.annotation.XmlElement;
 import jakarta.xml.bind.annotation.XmlIDREF;
 import jakarta.xml.bind.annotation.XmlTransient;
 import jakarta.xml.bind.annotation.XmlType;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import org.apache.commons.lang3.builder.ToStringBuilder;
@@ -14,6 +15,7 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 public class Event extends ChroniclerActivity {
   @XmlTransient private Endeavor endeavor;
   @XmlIDREF @XmlAttribute private Location location;
+  @XmlTransient private MapLeg leg;
 
   @XmlElement(name = "stakeholder")
   @XmlIDREF
@@ -71,6 +73,20 @@ public class Event extends ChroniclerActivity {
 
   public Location getLocation() {
     return location;
+  }
+
+  /** The length of the way to this event in miles, or null when the instance gives none. */
+  public BigDecimal getMiles() {
+    return leg == null ? null : leg.getMiles();
+  }
+
+  /** The instance's line for the way to this event, or null to draw through the waypoints. */
+  String legLine() {
+    return leg == null || leg.getLine().isEmpty() ? null : leg.getLine();
+  }
+
+  public void setLeg(MapLeg leg) {
+    this.leg = leg;
   }
 
   public void setEndeavor(Endeavor endeavor) {
