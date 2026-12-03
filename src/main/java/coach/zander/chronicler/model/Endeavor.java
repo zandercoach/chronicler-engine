@@ -102,7 +102,8 @@ public class Endeavor extends ChroniclerActivity {
    * event with a way that one of its members was part of, so heroes who part get a way each and the
    * events can stay in the order they happened; an event without members continues from the one
    * before. An event that continues from the end of a way extends it; any other starts a way of its
-   * own. Events without a point to draw take no part.
+   * own. Members who come from the end of another way meet the others again: that way is extended
+   * to the event's last point and ends there. Events without a point to draw take no part.
    */
   public List<Way> getWays() {
     return Ways.of(events);
@@ -119,8 +120,8 @@ public class Endeavor extends ChroniclerActivity {
   }
 
   /**
-   * How far a member travelled in this endeavor: the lengths of the ways to the events they were
-   * part of, added up; null when none of them has a length.
+   * How far a member travelled in this endeavor: the lengths of the ways on which they reached the
+   * events they were part of, added up; null when none of them has a length.
    */
   public BigDecimal getMiles(Member member) {
     return Ways.miles(events, member);
@@ -132,30 +133,33 @@ public class Endeavor extends ChroniclerActivity {
   }
 
   /**
-   * Hands each leg of the route to its event, in order.
+   * Hands each leg of the route, with the joins after it, to its event, in order.
    *
-   * @throws IllegalStateException when the route has legs, but not one per event with a way: the
-   *     map data is older than the endeavor
+   * @throws IllegalStateException when the route has legs, but they do not match the events with a
+   *     way: the map data is older than the endeavor
    */
   public void setMapRoute(MapRoute mapRoute) {
-    List<MapLeg> legs = mapRoute.getLegs();
-    if (legs.isEmpty()) {
+    List<List<MapLeg>> groups = mapRoute.legsWithJoins();
+    if (groups.isEmpty()) {
       return;
     }
     List<Event> withWay = getEventsWithWay();
-    if (legs.size() != withWay.size()) {
-      throw new IllegalStateException(
-          "Map data for \""
-              + getTitle()
-              + "\" has "
-              + legs.size()
-              + " legs for "
-              + withWay.size()
-              + " events with a way: generate it again.");
+    if (groups.size() != withWay.size()) {
+      throw stale(groups.size() + " legs for " + withWay.size() + " events with a way");
     }
-    for (int i = 0; i < legs.size(); i++) {
-      withWay.get(i).setLeg(legs.get(i));
+    for (int i = 0; i < groups.size(); i++) {
+      List<MapLeg> group = groups.get(i);
+      withWay.get(i).setLeg(group.get(0));
+      withWay.get(i).setJoins(new ArrayList<MapLeg>(group.subList(1, group.size())));
     }
+    if (!Ways.joinsFit(events)) {
+      throw stale("joins that do not match where the heroes meet again");
+    }
+  }
+
+  private IllegalStateException stale(String what) {
+    return new IllegalStateException(
+        "Map data for \"" + getTitle() + "\" has " + what + ": generate it again.");
   }
 
   public void setMapLink(MapLink mapLink) {

@@ -38,8 +38,65 @@ class WaysTest {
             event(0, 10, jorn),
             event(5, 5, alrik, jorn));
 
-    assertThat(lines(endeavor)).containsExactly("0,0 10,0", "0,0 0,10 5,5");
-    assertThat(endeavor.getWays().get(1).getMemberNames()).isEqualTo("Alrik, Jörn");
+    assertThat(lines(endeavor)).containsExactly("0,0 10,0 5,5", "0,0 0,10 5,5");
+    assertThat(endeavor.getWays().get(0).getMemberNames()).isEqualTo("Alrik, Jörn");
+    assertThat(endeavor.getWays().get(1).getMemberNames()).isEqualTo("Jörn");
+  }
+
+  @Test
+  void afterMeetingAgainTheyTravelOnTogether() {
+    Endeavor endeavor =
+        endeavor(
+            event(0, 0, alrik, jorn),
+            event(10, 0, alrik),
+            event(0, 10, jorn),
+            event(5, 5, alrik, jorn),
+            event(5, 9, alrik, jorn));
+
+    assertThat(lines(endeavor)).containsExactly("0,0 10,0 5,5", "0,0 0,10 5,5 5,9");
+  }
+
+  @Test
+  void aHeroWhoWasAwayForAWhileCatchesUpWithoutAWayOfTheirOwn() {
+    Endeavor endeavor =
+        endeavor(event(0, 0, alrik, jorn), event(10, 0, alrik), event(20, 0, alrik, jorn));
+
+    assertThat(lines(endeavor)).containsExactly("0,0 10,0 20,0");
+  }
+
+  @Test
+  void whoMeetsAgainTravelledTheJoinNotTheLeg() {
+    Endeavor endeavor =
+        endeavor(
+            event(0, 0, alrik, jorn),
+            event(10, 0, alrik),
+            event(0, 10, jorn),
+            event(5, 5, alrik, jorn));
+    MapJoin join = new MapJoin();
+    join.setMiles(new BigDecimal("4"));
+    join.setLine("10,0 7,3 5,5");
+    route(
+        endeavor,
+        leg("0", "0,0"),
+        leg("10", "0,0 10,0"),
+        leg("10", "0,0 0,10"),
+        leg("6", "0,10 5,5"),
+        join);
+
+    assertThat(lines(endeavor)).containsExactly("0,0 10,0 7,3 5,5", "0,0 0,10 5,5");
+    assertThat(endeavor.getMiles(alrik)).isEqualByComparingTo("14");
+    assertThat(endeavor.getMiles(jorn)).isEqualByComparingTo("16");
+  }
+
+  @Test
+  void joinsThatDoNotFitStopTheGenerator() {
+    Endeavor endeavor = endeavor(event(0, 0, alrik), event(10, 0, alrik));
+    MapRoute route = new MapRoute();
+    route.getLegs().addAll(List.of(leg("0", "0,0"), leg("1", "0,0 10,0"), new MapJoin()));
+
+    assertThatThrownBy(() -> endeavor.setMapRoute(route))
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessageContaining("joins");
   }
 
   @Test
