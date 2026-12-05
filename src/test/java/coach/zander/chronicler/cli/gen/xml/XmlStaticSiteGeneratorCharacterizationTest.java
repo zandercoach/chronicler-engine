@@ -129,6 +129,16 @@ class XmlStaticSiteGeneratorCharacterizationTest {
   }
 
   @Test
+  void acceptsTravelAcrossCountry() throws IOException, JAXBException {
+    breakData(
+        "endeavor-nebelmoor.xml",
+        "<waypoint location=\"Turm im Nebelmoor\" travel=\"river\"/>",
+        "<waypoint location=\"Turm im Nebelmoor\" travel=\"cross\"/>");
+
+    runGenerator();
+  }
+
+  @Test
   void refusesANameThatNoListKnows() throws IOException {
     breakData("endeavor.xml", "<creature>Furtnix</creature>", "<creature>Furtnixx</creature>");
 
