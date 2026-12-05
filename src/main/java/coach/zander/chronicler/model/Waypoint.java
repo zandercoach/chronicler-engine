@@ -53,8 +53,8 @@ public class Waypoint {
 
   /**
    * How the way is travelled from this point on, until a later point says otherwise: {@code land},
-   * {@code river}, {@code sea} or several of them comma-separated, or {@code any}. Null when this
-   * point does not change it.
+   * {@code river}, {@code sea} or several of them comma-separated, {@code any}, or {@code cross}
+   * (across country, off every way). Null when this point does not change it.
    */
   public String getTravel() {
     return travel;

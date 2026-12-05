@@ -161,7 +161,7 @@
 
   <xs:simpleType name="travel">
     <xs:restriction base="xs:string">
-      <xs:pattern value="any|(land|river|sea)(,(land|river|sea)){0,2}"/>
+      <xs:pattern value="any|cross|(land|river|sea)(,(land|river|sea)){0,2}"/>
     </xs:restriction>
   </xs:simpleType>
 
